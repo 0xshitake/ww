@@ -113,7 +113,7 @@ func _calculate_point_of_sail() -> float:
 	# 15-45 deg (close-hauled): 0.3-0.5 (linear ramp)
 	# 45-90 deg (close/beam reach): 0.6-0.9 (increasing)
 	# 90-135 deg (broad reach):  1.0-1.3 (FASTEST, peak around 110 deg)
-	# 135-180 deg (running):     0.7-0.9 (slower than broad reach)
+	# 135-180 deg (running):     0.9-0.7 (slower than broad reach)
 
 	if degrees < 15.0:
 		# In irons - stalled

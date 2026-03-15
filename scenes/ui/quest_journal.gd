@@ -513,6 +513,8 @@ func _on_reputation_changed(faction_id: String, _old_tier: int, new_tier: int) -
 		if faction:
 			display_name = faction.display_name
 	_show_notification("%s standing: %s" % [display_name, tier_name])
+	if _journal_visible:
+		_refresh_journal()
 
 
 func _on_player_departed(_port_id: String) -> void:

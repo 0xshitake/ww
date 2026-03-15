@@ -372,6 +372,8 @@ func _on_reputation_changed(faction_id: String, _old_tier: int, new_tier: int) -
 		var port_econ: PortEconomy = port_economies[port_id]
 		if port_econ.faction_id == faction_id:
 			port_econ.reputation_modifier = modifier
-	# Refresh prices at current port if affected
+	# Refresh prices at current port if it belongs to the affected faction
 	if not _current_port_id.is_empty():
-		_emit_price_updates(_current_port_id)
+		var current_econ: PortEconomy = port_economies.get(_current_port_id)
+		if current_econ and current_econ.faction_id == faction_id:
+			_emit_price_updates(_current_port_id)

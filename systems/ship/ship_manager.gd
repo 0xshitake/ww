@@ -248,6 +248,7 @@ func apply_damage(section: String, amount: float) -> void:
 	if not hull_sections.has(section):
 		push_warning("ShipManager: Unknown hull section '%s'" % section)
 		return
+	amount = maxf(amount, 0.0)
 
 	var actual := minf(amount, hull_sections[section])
 	hull_sections[section] = maxf(hull_sections[section] - actual, 0.0)
@@ -256,7 +257,12 @@ func apply_damage(section: String, amount: float) -> void:
 
 ## Apply damage to sails.
 func apply_sail_damage(amount: float) -> void:
+	amount = maxf(amount, 0.0)
+	var before := sail_condition
 	sail_condition = clampf(sail_condition - amount, 0.0, 100.0)
+	var actual := before - sail_condition
+	if actual > 0.0:
+		GameEvents.ship_damaged.emit("sails", actual)
 
 
 ## Repair a hull section. Returns gold spent.

@@ -16,7 +16,7 @@ const PORT_NAMES: Array[String] = [
 	"Cartagena", "Tortuga", "Bridgetown", "Maracaibo"
 ]
 const MIN_PORT_DISTANCE: float = 30.0  # tiles
-const PORT_DOCK_RADIUS: float = 80.0   # pixels
+## Note: dock zone radius is defined in scenes/port/port.tscn (CircleShape2D = 80px).
 
 var _tileset: TileSet
 var _source_id: int = 0

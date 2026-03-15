@@ -20,6 +20,7 @@ var discovered_ports: Dictionary = {}
 
 ## Cached references resolved after the scene tree is ready.
 var _ports_node: Node2D
+var _terrain: TileMapLayer
 var _port_id_to_node: Dictionary = {}
 
 ## Flag to defer initial setup until the world is ready.
@@ -67,21 +68,24 @@ func _setup_world() -> void:
 	else:
 		world.add_child(fog_of_war)
 
+	# Cache terrain reference for port discovery checks.
+	_terrain = world.get_node_or_null("Terrain") as TileMapLayer
+
 	# Cache ports and hide them initially.
 	_ports_node = world.get_node_or_null("Ports")
 	if _ports_node:
 		for port in _ports_node.get_children():
-			# Ports have port_id and port_name exported vars.
+			# Hide all port visuals first, regardless of port_id validity.
+			var visual := port.get_node_or_null("Visual")
+			var label := port.get_node_or_null("Label")
+			if visual:
+				visual.visible = false
+			if label:
+				label.visible = false
+			# Cache ports with valid IDs for discovery tracking.
 			var pid: String = port.get("port_id") if port.get("port_id") else ""
 			if not pid.is_empty():
 				_port_id_to_node[pid] = port
-				# Hide port visual and label until discovered.
-				var visual := port.get_node_or_null("Visual")
-				var label := port.get_node_or_null("Label")
-				if visual:
-					visual.visible = false
-				if label:
-					label.visible = false
 
 	_world_ready = true
 
@@ -146,11 +150,7 @@ func _on_region_entered(region_id: String) -> void:
 
 ## Check all ports to see if any fall within the currently revealed fog area.
 func _check_port_discovery(ship_cell: Vector2i) -> void:
-	if not _ports_node:
-		return
-
-	var terrain := _find_terrain()
-	if not terrain:
+	if not _ports_node or not _terrain:
 		return
 
 	var vision_r_sq: int = fog_of_war.VISION_RADIUS * fog_of_war.VISION_RADIUS
@@ -160,7 +160,7 @@ func _check_port_discovery(ship_cell: Vector2i) -> void:
 		if pid.is_empty() or discovered_ports.has(pid):
 			continue
 
-		var port_cell := terrain.local_to_map(port.global_position)
+		var port_cell := _terrain.local_to_map(port.global_position)
 		var diff := port_cell - ship_cell
 		var dist_sq := diff.x * diff.x + diff.y * diff.y
 
@@ -185,14 +185,6 @@ func _discover_port(port: Node, port_id: String) -> void:
 	# Record in logbook.
 	var port_name: String = port.get("port_name") if port.get("port_name") else port_id
 	logbook.record_port_discovery(port_name, port_id)
-
-
-## Helper to find terrain layer.
-func _find_terrain() -> TileMapLayer:
-	var world := _find_world_node()
-	if world:
-		return world.get_node_or_null("Terrain") as TileMapLayer
-	return null
 
 
 ## Look up a port's display name from its ID.
