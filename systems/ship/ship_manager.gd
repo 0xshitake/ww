@@ -265,11 +265,11 @@ func repair_section(section: String) -> int:
 	if not is_docked:
 		return 0
 
-	var missing := section_max - hull_sections[section]
+	var missing: float = section_max - hull_sections[section]
 	if missing <= 0.0:
 		return 0
 
-	var hp_before := hull_sections[section]
+	var hp_before: float = hull_sections[section]
 	var cost := int(ceilf(missing)) * 2  # 2 gold per HP
 	if gold < cost:
 		# Repair what we can afford
@@ -281,7 +281,7 @@ func repair_section(section: String) -> int:
 	else:
 		hull_sections[section] = section_max
 
-	var repaired_amount := hull_sections[section] - hp_before
+	var repaired_amount: float = hull_sections[section] - hp_before
 	gold -= cost
 	GameEvents.ship_repaired.emit(section, repaired_amount)
 	return cost

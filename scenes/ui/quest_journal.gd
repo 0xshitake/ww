@@ -163,7 +163,7 @@ func _show_offer(quest_id: String) -> void:
 	if defn.gold_reward > 0:
 		reward_parts.append("%d gold" % defn.gold_reward)
 	for faction_id in defn.reputation_rewards:
-		var rep_name := faction_id.capitalize()
+		var rep_name: String = faction_id.capitalize()
 		if faction_mgr:
 			var f: Faction = faction_mgr.get_faction(faction_id)
 			if f:
@@ -306,7 +306,7 @@ func _refresh_journal() -> void:
 		child.queue_free()
 
 	# Active quests
-	var active_ids := quest_mgr.get_active_quests()
+	var active_ids: Array[String] = quest_mgr.get_active_quests()
 	if active_ids.is_empty():
 		var empty_label := Label.new()
 		empty_label.text = "No active quests. Visit a port to find work."
@@ -318,7 +318,7 @@ func _refresh_journal() -> void:
 			_add_active_quest_entry(quest_id, quest_mgr)
 
 	# Completed quests
-	var completed_ids := quest_mgr.get_completed_quests()
+	var completed_ids: Array[String] = quest_mgr.get_completed_quests()
 	if completed_ids.is_empty():
 		var empty_label := Label.new()
 		empty_label.text = "No completed quests yet."

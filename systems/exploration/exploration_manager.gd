@@ -88,7 +88,7 @@ func _setup_world() -> void:
 	# If the ship already has a position, do an initial fog reveal.
 	var ship := get_tree().get_first_node_in_group("ship")
 	if ship and terrain:
-		var cell := terrain.local_to_map(ship.global_position)
+		var cell: Vector2i = terrain.local_to_map(ship.global_position)
 		_on_player_moved(ship.global_position, cell)
 
 
@@ -153,7 +153,7 @@ func _check_port_discovery(ship_cell: Vector2i) -> void:
 	if not terrain:
 		return
 
-	var vision_r_sq := fog_of_war.VISION_RADIUS * fog_of_war.VISION_RADIUS
+	var vision_r_sq: int = fog_of_war.VISION_RADIUS * fog_of_war.VISION_RADIUS
 
 	for port in _ports_node.get_children():
 		var pid: String = port.get("port_id") if port.get("port_id") else ""

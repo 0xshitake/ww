@@ -210,7 +210,7 @@ func _on_player_moved(_position: Vector2, cell: Vector2i) -> void:
 
 func _trigger_random_weather() -> void:
 	var event_types := ["storm", "calm", "fog"]
-	var chosen := event_types[randi() % event_types.size()]
+	var chosen: String = event_types[randi() % event_types.size()]
 	start_weather_event(chosen)
 
 

@@ -59,8 +59,8 @@ func _generate_starting_officers() -> void:
 
 
 func _create_officer(role: String) -> Dictionary:
-	var first := FIRST_NAMES[_rng.randi_range(0, FIRST_NAMES.size() - 1)]
-	var last := LAST_NAMES[_rng.randi_range(0, LAST_NAMES.size() - 1)]
+	var first: String = FIRST_NAMES[_rng.randi_range(0, FIRST_NAMES.size() - 1)]
+	var last: String = LAST_NAMES[_rng.randi_range(0, LAST_NAMES.size() - 1)]
 	return {
 		"name": first + " " + last,
 		"role": role,
