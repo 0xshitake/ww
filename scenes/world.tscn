@@ -44,7 +44,7 @@ layer = 20
 [node name="WorldMap" parent="WorldMapLayer" instance=ExtResource("9_worldmap")]
 
 [node name="LogbookLayer" type="CanvasLayer" parent="."]
-layer = 20
+layer = 21
 
 [node name="LogbookPanel" parent="LogbookLayer" instance=ExtResource("10_logbook")]
 

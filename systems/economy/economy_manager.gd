@@ -268,6 +268,19 @@ func _recalculate_cargo_weight() -> void:
 			cargo_weight_used += trade_good.weight * cargo[good_id]
 
 
+## Remove cargo without selling (used by quest delivery consumption).
+func remove_cargo(good_id: String, quantity: int) -> void:
+	var current: int = cargo.get(good_id, 0)
+	var removed := mini(quantity, current)
+	if removed <= 0:
+		return
+	cargo[good_id] = current - removed
+	if cargo[good_id] <= 0:
+		cargo.erase(good_id)
+	_recalculate_cargo_weight()
+	GameEvents.cargo_changed.emit(cargo.duplicate())
+
+
 ## Returns the remaining cargo capacity in tons.
 func get_remaining_capacity() -> int:
 	return CARGO_CAPACITY - cargo_weight_used

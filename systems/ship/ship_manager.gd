@@ -29,8 +29,15 @@ var sail_condition: float = 100.0
 var crew: CrewManager
 var provisions: Provisions
 
-# --- Economy (simple gold tracker for repair/restock) ---
-var gold: int = 200
+# Gold delegates to EconomyManager (single source of truth for all gold).
+var gold: int:
+	get:
+		var econ := get_node_or_null("/root/EconomyManager")
+		return econ.player_gold if econ else 0
+	set(value):
+		var econ := get_node_or_null("/root/EconomyManager")
+		if econ:
+			econ.player_gold = value
 
 # --- Docking state ---
 var is_docked: bool = false

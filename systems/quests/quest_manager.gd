@@ -30,8 +30,7 @@ var _cargo: Dictionary = {}  # good_id -> quantity
 # The port the player is currently docked at (empty if sailing)
 var _current_port: String = ""
 
-# Player gold (simple tracker; will integrate with economy in Phase 3)
-var _gold: int = 100
+# Gold is stored in EconomyManager (single source of truth)
 
 
 func _ready() -> void:
@@ -92,7 +91,8 @@ func get_available_quests_at_port(port_id: String) -> Array[String]:
 
 
 func get_gold() -> int:
-	return _gold
+	var econ := get_node_or_null("/root/EconomyManager")
+	return econ.player_gold if econ else 0
 
 
 func get_cargo() -> Dictionary:
@@ -208,11 +208,16 @@ func _check_delivery_objectives(port_id: String) -> void:
 
 			var good_id: String = objective.get("good_id", "")
 			var required: int = objective.get("quantity", 0)
-			var have: int = _cargo.get(good_id, 0)
+			# Read cargo from EconomyManager if available, else shadow copy
+			var econ := get_node_or_null("/root/EconomyManager")
+			var have: int = econ.cargo.get(good_id, 0) if econ else _cargo.get(good_id, 0)
 
 			if have >= required and progress.get(obj_id, 0) < required:
-				# Consume cargo and complete objective
-				_cargo[good_id] = have - required
+				# Consume cargo from EconomyManager
+				if econ:
+					econ.remove_cargo(good_id, required)
+				# Also update shadow copy
+				_cargo[good_id] = maxi(_cargo.get(good_id, 0) - required, 0)
 				if _cargo[good_id] == 0:
 					_cargo.erase(good_id)
 				progress[obj_id] = required
@@ -269,9 +274,11 @@ func _complete_quest(quest_id: String) -> void:
 	_quest_states[quest_id] = QuestState.COMPLETED
 	var defn: QuestDefinition = _definitions[quest_id]
 
-	# Grant gold reward
-	_gold += defn.gold_reward
-	print("QuestManager: granted %d gold (total: %d)" % [defn.gold_reward, _gold])
+	# Grant gold reward via EconomyManager
+	var econ := get_node_or_null("/root/EconomyManager")
+	if econ:
+		econ.player_gold += defn.gold_reward
+	print("QuestManager: granted %d gold" % defn.gold_reward)
 
 	# Grant reputation rewards via FactionManager
 	var faction_mgr := _get_faction_manager()

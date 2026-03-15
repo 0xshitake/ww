@@ -454,9 +454,9 @@ func _create_gold_display() -> void:
 
 
 func _update_gold_display() -> void:
-	var quest_mgr := _get_quest_manager()
-	if quest_mgr:
-		_gold_label.text = "Gold: %d" % quest_mgr.get_gold()
+	var econ := get_node_or_null("/root/EconomyManager")
+	if econ:
+		_gold_label.text = "Gold: %d" % econ.player_gold
 	else:
 		_gold_label.text = "Gold: ---"
 
