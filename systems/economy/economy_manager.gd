@@ -247,13 +247,14 @@ func sell_good(good_id: String, quantity: int) -> int:
 	var actual_qty := mini(quantity, player_qty)
 
 	# Sell one unit at a time, accumulating gold at current price
+	# Price is calculated BEFORE stock mutation (matching buy_good behavior)
 	var total_earned: int = 0
 	for i in range(actual_qty):
+		var unit_price := port_econ.calculate_price(trade_good)
 		var sold := port_econ.sell_stock(good_id, 1)
 		if sold == 0:
 			actual_qty = i
 			break
-		var unit_price := port_econ.calculate_price(trade_good)
 		total_earned += floori(unit_price)
 
 	if actual_qty <= 0:

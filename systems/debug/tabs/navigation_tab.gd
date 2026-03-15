@@ -64,7 +64,7 @@ func update_tab() -> void:
 	# Speed modifier (points of sail)
 	var speed_mod: float = ship.speed_modifier if "speed_modifier" in ship else 0.0
 	_labels["Speed Modifier"].text = "%.2f" % speed_mod
-	_labels["Point of Sail"].text = _get_point_of_sail_name(speed_mod)
+	_labels["Point of Sail"].text = _get_point_of_sail_from_ship(ship)
 
 
 func _get_ship() -> Node:
@@ -84,14 +84,19 @@ func _get_terrain() -> TileMapLayer:
 	return null
 
 
-func _get_point_of_sail_name(modifier: float) -> String:
-	if modifier <= 0.0:
+func _get_point_of_sail_from_ship(ship_node: Node) -> String:
+	var wind_dir: float = ship_node.wind_direction if "wind_direction" in ship_node else 0.0
+	var heading := ship_node.rotation - PI / 2.0
+	var relative_angle := absf(angle_difference(heading, wind_dir))
+	var degrees := rad_to_deg(relative_angle)
+
+	if degrees < 15.0:
 		return "In Irons"
-	elif modifier <= 0.5:
+	elif degrees < 45.0:
 		return "Close-Hauled"
-	elif modifier <= 0.9:
+	elif degrees < 90.0:
 		return "Beam Reach"
-	elif modifier <= 1.3:
+	elif degrees < 135.0:
 		return "Broad Reach"
 	else:
 		return "Running"

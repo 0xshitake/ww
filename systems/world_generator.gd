@@ -254,3 +254,5 @@ func _configure_camera() -> void:
 	cam.limit_right = bound
 	cam.limit_top = -bound
 	cam.limit_bottom = bound
+	# Sync ship boundary with the computed map bound
+	ship.map_bound = float(bound)

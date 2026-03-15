@@ -35,9 +35,9 @@ TradeGood is a `Resource` subclass. All fields are `@export` and set in `.tres` 
 
 | Name | Value | Unit | Rationale |
 |---|---|---|---|
-| `WeightClass.LIGHT` | `0` | enum | Goods weighing 1--2 tons per unit |
-| `WeightClass.MEDIUM` | `1` | enum | Goods weighing 2--3 tons per unit |
-| `WeightClass.HEAVY` | `2` | enum | Goods weighing 4--5 tons per unit |
+| `WeightClass.LIGHT` | `0` | enum | Compact, high value-per-ton goods (typically 1--2 tons). Manually assigned per good. |
+| `WeightClass.MEDIUM` | `1` | enum | Mid-range goods (typically 2--3 tons). Manually assigned per good. |
+| `WeightClass.HEAVY` | `2` | enum | Bulk commodities (typically 4--5 tons). Manually assigned per good. |
 
 The weight class enum exists to support future features (e.g., pirates preferring to steal LIGHT goods, crane costs at port for HEAVY goods) without needing to derive the class from weight at runtime.
 
@@ -176,7 +176,7 @@ Dictionary keyed by `good_id` (String). Values are loaded `TradeGood` Resource i
 2. Set a unique `good_id` (snake_case, no spaces).
 3. Set `base_price` relative to the existing range (5--80). Values below 5 feel negligible; above 100 may break early-game affordability at STARTING_GOLD=500.
 4. Set `weight` between 1 and 5. This directly determines how many units fit in cargo.
-5. Set `weight_class` to match: 1--2 tons = LIGHT (0), 2--3 tons = MEDIUM (1), 4--5 tons = HEAVY (2).
+5. Set `weight_class` based on the good's nature: LIGHT (0) for compact luxuries, MEDIUM (1) for mid-range goods, HEAVY (2) for bulk commodities. This is a manual classification that generally correlates with weight but is not strictly derived from it (e.g., tobacco and coffee both weigh 2 tons but are classified LIGHT and MEDIUM respectively).
 6. No code changes needed. The good is auto-discovered on next game start.
 
 ### Tuning Price Bands

@@ -127,7 +127,7 @@ func _create_ui() -> void:
 
 	_cargo_bar = ProgressBar.new()
 	_cargo_bar.min_value = 0
-	_cargo_bar.max_value = EconomyManager.CARGO_CAPACITY
+	_cargo_bar.max_value = EconomyManager.get_cargo_capacity()
 	_cargo_bar.value = 0
 	_cargo_bar.custom_minimum_size = Vector2(150, 18)
 	_cargo_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -331,8 +331,9 @@ func _update_all_rows() -> void:
 func _update_status_bar() -> void:
 	_gold_label.text = "Gold: %d" % EconomyManager.player_gold
 	var used: int = EconomyManager.cargo_weight_used
-	var cap: int = EconomyManager.CARGO_CAPACITY
+	var cap: int = EconomyManager.get_cargo_capacity()
 	_cargo_label.text = "Cargo: %d/%d tons" % [used, cap]
+	_cargo_bar.max_value = cap
 	_cargo_bar.value = used
 
 

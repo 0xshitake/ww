@@ -9,7 +9,7 @@ const STOCK_TIERS: Array[Dictionary] = [
 	{"name": "Low",      "min_ratio": 0.2, "max_ratio": 0.4, "multiplier": 1.4, "color": Color(1.0, 0.6, 0.2)},
 	{"name": "Normal",   "min_ratio": 0.4, "max_ratio": 0.6, "multiplier": 1.0, "color": Color(1.0, 1.0, 1.0)},
 	{"name": "Abundant", "min_ratio": 0.6, "max_ratio": 0.8, "multiplier": 0.7, "color": Color(0.5, 0.8, 1.0)},
-	{"name": "Surplus",  "min_ratio": 0.8, "max_ratio": 1.0, "multiplier": 0.4, "color": Color(0.2, 0.4, 1.0)},
+	{"name": "Surplus",  "min_ratio": 0.8, "max_ratio": 1.01, "multiplier": 0.4, "color": Color(0.2, 0.4, 1.0)},
 ]
 
 var port_id: String = ""
@@ -51,7 +51,7 @@ func get_price_tier(good_id: String) -> Dictionary:
 	if ratio < 0.0:
 		return {}
 	for tier in STOCK_TIERS:
-		if ratio >= tier.min_ratio and ratio <= tier.max_ratio:
+		if ratio >= tier.min_ratio and ratio < tier.max_ratio:
 			return tier
 	# Fallback to normal
 	return STOCK_TIERS[2]

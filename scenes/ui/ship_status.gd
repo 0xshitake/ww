@@ -174,10 +174,11 @@ func _on_ship_damaged(_section: String, _amount: float) -> void:
 	)
 
 
-func _on_ship_repaired(_section: String, _amount: float) -> void:
-	_hull_label.add_theme_color_override("font_color", Color(0.3, 1.0, 0.3))
+func _on_ship_repaired(section: String, _amount: float) -> void:
+	var target_label := _sail_label if section == "sails" else _hull_label
+	target_label.add_theme_color_override("font_color", Color(0.3, 1.0, 0.3))
 	get_tree().create_timer(0.5).timeout.connect(
-		func(): _hull_label.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
+		func(): target_label.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
 	)
 
 

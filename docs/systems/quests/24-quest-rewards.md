@@ -66,7 +66,7 @@ _complete_quest(quest_id):
      faction_mgr = _get_faction_manager()
      if faction_mgr:
        for faction_id in defn.reputation_rewards:
-         faction_mgr.change_reputation(faction_id, float(reputation_rewards[faction_id]))
+         faction_mgr.change_reputation(faction_id, float(defn.reputation_rewards[faction_id]))
 
   6. Emit GameEvents.quest_completed(quest_id)
 ```
@@ -132,9 +132,9 @@ Assuming the player completes all 5 starter quests (order: governors_cargo, smug
 | Start | 500 | 0.0 | 0.0 | 0.0 | 0.0 |
 | governors_cargo | 650* | 15.0 | -7.5 | 0.0 | -7.5 |
 | smugglers_run | 800* | 2.5 | -7.5 | -12.5 | 17.5 |
-| silk_road_caribbean | 1045* | 2.5 | 2.5 | -22.5 | 17.5 |
-| charting_unknown_waters | 1345* | 22.5 | -7.5 | -22.5 | 7.5 |
-| dutch_trading_company | 1770* | 22.5 | -20.0 | 2.5 | -5.0 |
+| silk_road_caribbean | 1045* | -7.5 | 12.5 | -22.5 | 17.5 |
+| charting_unknown_waters | 1345* | 12.5 | 2.5 | -22.5 | 7.5 |
+| dutch_trading_company | 1770* | 12.5 | -10.0 | 2.5 | -5.0 |
 
 *Gold values approximate — actual amounts depend on cargo costs incurred during trading.
 

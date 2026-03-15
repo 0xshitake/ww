@@ -25,7 +25,7 @@ var _last_wake_pos: Vector2 = Vector2.ZERO
 const WAKE_MIN_DISTANCE: float = 8.0
 const WAKE_MAX_POINTS: int = 40
 
-const MAP_BOUND: float = 8192.0
+var map_bound: float = 8192.0  # Set by WorldGenerator after generation
 
 func _ready() -> void:
 	add_to_group("ship")
@@ -71,8 +71,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	# Keep ship inside map bounds
-	global_position.x = clampf(global_position.x, -MAP_BOUND, MAP_BOUND)
-	global_position.y = clampf(global_position.y, -MAP_BOUND, MAP_BOUND)
+	global_position.x = clampf(global_position.x, -map_bound, map_bound)
+	global_position.y = clampf(global_position.y, -map_bound, map_bound)
 
 	# Camera lookahead offset
 	var cam := $Camera2D as Camera2D

@@ -78,7 +78,7 @@ Each zone is an instance of the `WindZone` resource class, created programmatica
 | `base_strength` | `14.0` | knots | `wind_manager.gd:131` | Solid reliable wind. Beaufort: "Moderate Breeze". |
 | `strength_variance` | `3.0` | knots | `wind_manager.gd:132` | Effective range: 11--17 knots. Narrow band reflects reliability. |
 | `min_latitude` | `-26` | tile Y | `wind_manager.gd:133` | Directly south of horse latitudes. |
-| `max_latitude` | `26` | tile Y | `wind_manager.gd:134` | 52 tiles tall -- the widest zone, centered on the map. |
+| `max_latitude` | `26` | tile Y | `wind_manager.gd:134` | 52 tiles tall, centered on the map. (Westerlies at 76 tiles is the widest zone.) |
 
 ### Zone 3: Doldrums (ITCZ)
 
@@ -132,7 +132,8 @@ Source: `wind_manager.gd:198-206`.
 **Worked example:**
 - Player is at tile `(40, -30)`
 - `y = -30`
-- Zone 0 (Westerlies): `-128 <= -30` is true, `-30 < -52` is true. Match. `_current_zone = wind_zones[0]`.
+- Zone 0 (Westerlies): `-30 >= -128` is true, `-30 < -52` is false. No match.
+- Zone 1 (Horse Latitudes): `-30 >= -52` is true, `-30 < -26` is true. Match. `_current_zone = wind_zones[1]`.
 
 **Another example:**
 - Player is at tile `(100, 0)`

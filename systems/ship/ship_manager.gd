@@ -139,6 +139,7 @@ func switch_ship(type_name: String) -> void:
 	# Reset timers
 	_morale_timer = 0.0
 	_starvation_timer = 0.0
+	_starvation_morale_timer = 0.0
 
 	# Emit initial signals
 	GameEvents.crew_count_changed.emit(crew.current_crew, crew.max_crew)
