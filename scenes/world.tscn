@@ -1,11 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://systems/world_generator.gd" id="1_wgen"]
 [ext_resource type="PackedScene" path="res://scenes/ship/ship.tscn" id="2_ship"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/market_screen.tscn" id="market_t3"]
-[ext_resource type="PackedScene" path="res://scenes/ui/cargo_panel.tscn" id="cargo_t3"]
-[ext_resource type="PackedScene" path="res://scenes/ui/quest_journal.tscn" id="7_qjournal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/wind_hud.tscn" id="4_whud"]
 
 [node name="World" type="Node2D"]
 script = ExtResource("1_wgen")
@@ -19,8 +17,4 @@ z_index = 2
 
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 
-[node name="MarketScreen" parent="." instance=ExtResource("market_t3")]
-
-[node name="CargoPanel" parent="." instance=ExtResource("cargo_t3")]
-
-[node name="QuestJournal" parent="." instance=ExtResource("7_qjournal")]
+[node name="WindHUD" parent="." instance=ExtResource("4_whud")]
