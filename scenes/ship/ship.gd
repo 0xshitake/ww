@@ -45,13 +45,15 @@ func _physics_process(delta: float) -> void:
 	speed_modifier = _calculate_point_of_sail()
 
 	# Throttle: accelerate along ship's forward axis, modulated by wind
-	var wind_accel := acceleration * speed_modifier
+	# Minimum 10% thrust even in irons so the player can always maneuver out
+	var effective_modifier := maxf(speed_modifier, 0.1) if throttle > 0.0 else speed_modifier
+	var wind_accel := acceleration * effective_modifier
 	current_speed += throttle * wind_accel * delta
 
 	# Max speed is also affected by wind: strong wind + good angle = faster
 	var wind_speed_bonus := remap(wind_strength, 0.0, 30.0, 0.3, 1.0)
-	var effective_max := max_speed * speed_modifier * wind_speed_bonus
-	effective_max = clampf(effective_max, 0.0, max_speed * 1.3)
+	var effective_max := max_speed * effective_modifier * wind_speed_bonus
+	effective_max = clampf(effective_max, max_speed * 0.08, max_speed * 1.3)
 	current_speed = clampf(current_speed, -max_speed * 0.3, effective_max)
 
 	# Water drag: linear + quadratic
