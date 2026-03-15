@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TradeGood" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/economy/trade_good.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+good_id = "timber"
+good_name = "Timber"
+base_price = 6
+weight = 5
+weight_class = 2
+description = "Sturdy hardwood from tropical forests. Heavy but always in demand for shipbuilding."

@@ -1,0 +1,29 @@
+{
+  "id": "dutch_trading_company",
+  "title": "Dutch Trading Company",
+  "description": "The Dutch West India Company representative in Bridgetown has a lucrative contract: deliver exotic spices to their trading post in Nassau. Only captains who have proven themselves trustworthy to the Netherlands are considered.",
+  "faction": "netherlands",
+  "available_at": "bridgetown",
+  "objectives": [
+    {
+      "id": "deliver_spices",
+      "type": "deliver",
+      "good_id": "spices",
+      "quantity": 5,
+      "target_port": "nassau",
+      "description": "Deliver 5 crates of Spices to Nassau"
+    }
+  ],
+  "rewards": {
+    "gold": 500,
+    "reputation": {
+      "netherlands": 25
+    }
+  },
+  "prerequisites": {
+    "min_reputation": {
+      "netherlands": 25
+    },
+    "completed_quests": []
+  }
+}

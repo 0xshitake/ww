@@ -1,9 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://systems/world_generator.gd" id="1_wgen"]
 [ext_resource type="PackedScene" path="res://scenes/ship/ship.tscn" id="2_ship"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/wind_hud.tscn" id="4_whud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/market_screen.tscn" id="5_market"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cargo_panel.tscn" id="6_cargo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quest_journal.tscn" id="7_quest"]
+[ext_resource type="PackedScene" path="res://scenes/ui/minimap.tscn" id="8_minimap"]
+[ext_resource type="PackedScene" path="res://scenes/ui/world_map.tscn" id="9_worldmap"]
+[ext_resource type="PackedScene" path="res://scenes/ui/logbook_panel.tscn" id="10_logbook"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ship_status.tscn" id="11_shipstatus"]
+[ext_resource type="PackedScene" path="res://scenes/ui/crew_panel.tscn" id="12_crewpanel"]
 
 [node name="World" type="Node2D"]
 script = ExtResource("1_wgen")
@@ -18,3 +26,28 @@ z_index = 2
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 
 [node name="WindHUD" parent="." instance=ExtResource("4_whud")]
+
+[node name="MarketScreen" parent="." instance=ExtResource("5_market")]
+
+[node name="CargoPanel" parent="." instance=ExtResource("6_cargo")]
+
+[node name="QuestJournal" parent="." instance=ExtResource("7_quest")]
+
+[node name="MinimapLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Minimap" parent="MinimapLayer" instance=ExtResource("8_minimap")]
+
+[node name="WorldMapLayer" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="WorldMap" parent="WorldMapLayer" instance=ExtResource("9_worldmap")]
+
+[node name="LogbookLayer" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="LogbookPanel" parent="LogbookLayer" instance=ExtResource("10_logbook")]
+
+[node name="ShipStatus" parent="." instance=ExtResource("11_shipstatus")]
+
+[node name="CrewPanel" parent="." instance=ExtResource("12_crewpanel")]
