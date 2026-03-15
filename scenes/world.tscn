@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://systems/world_generator.gd" id="1_wgen"]
 [ext_resource type="PackedScene" path="res://scenes/ship/ship.tscn" id="2_ship"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/wind_hud.tscn" id="4_whud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ship_status.tscn" id="5_shipstatus"]
+[ext_resource type="PackedScene" path="res://scenes/ui/crew_panel.tscn" id="6_crewpanel"]
 
 [node name="World" type="Node2D"]
 script = ExtResource("1_wgen")
@@ -18,3 +20,7 @@ z_index = 2
 [node name="HUD" parent="." instance=ExtResource("3_hud")]
 
 [node name="WindHUD" parent="." instance=ExtResource("4_whud")]
+
+[node name="ShipStatus" parent="." instance=ExtResource("5_shipstatus")]
+
+[node name="CrewPanel" parent="." instance=ExtResource("6_crewpanel")]
