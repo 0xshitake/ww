@@ -23,6 +23,7 @@ QuestManager="*res://systems/quests/quest_manager.gd"
 ExplorationManager="*res://systems/exploration/exploration_manager.gd"
 WindManager="*res://systems/wind/wind_manager.gd"
 ShipManager="*res://systems/ship/ship_manager.gd"
+DebugDashboard="*res://systems/debug/debug_dashboard.gd"
 
 [display]
 
