@@ -1,0 +1,27 @@
+{
+  "id": "silk_road_caribbean",
+  "title": "Silk Road of the Caribbean",
+  "description": "English merchants in Nassau seek a reliable captain to transport fine silk to Bridgetown. The colonial governor there has ordered new drapes for the mansion, and he pays handsomely for quality goods.",
+  "faction": "england",
+  "available_at": "nassau",
+  "objectives": [
+    {
+      "id": "deliver_silk",
+      "type": "deliver",
+      "good_id": "silk",
+      "quantity": 3,
+      "target_port": "bridgetown",
+      "description": "Deliver 3 bolts of Silk to Bridgetown"
+    }
+  ],
+  "rewards": {
+    "gold": 350,
+    "reputation": {
+      "england": 20
+    }
+  },
+  "prerequisites": {
+    "min_reputation": {},
+    "completed_quests": []
+  }
+}

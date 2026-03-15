@@ -1,0 +1,25 @@
+{
+  "id": "charting_unknown_waters",
+  "title": "Charting Unknown Waters",
+  "description": "The Spanish cartographer in Havana is updating the Crown's maritime charts. He needs a captain willing to venture into uncharted waters and report back with the locations of at least three new ports.",
+  "faction": "spain",
+  "available_at": "havana",
+  "objectives": [
+    {
+      "id": "discover_ports",
+      "type": "explore",
+      "quantity": 3,
+      "description": "Discover 3 new ports"
+    }
+  ],
+  "rewards": {
+    "gold": 400,
+    "reputation": {
+      "spain": 20
+    }
+  },
+  "prerequisites": {
+    "min_reputation": {},
+    "completed_quests": []
+  }
+}

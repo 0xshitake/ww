@@ -1,0 +1,27 @@
+{
+  "id": "governors_cargo",
+  "title": "The Governor's Cargo",
+  "description": "The governor of San Miguel needs rum delivered to Port Royal for an upcoming celebration. The festivities cannot proceed without a proper supply of Caribbean spirits.",
+  "faction": "spain",
+  "available_at": "san_miguel",
+  "objectives": [
+    {
+      "id": "deliver_rum",
+      "type": "deliver",
+      "good_id": "rum",
+      "quantity": 5,
+      "target_port": "port_royal",
+      "description": "Deliver 5 barrels of Rum to Port Royal"
+    }
+  ],
+  "rewards": {
+    "gold": 200,
+    "reputation": {
+      "spain": 15
+    }
+  },
+  "prerequisites": {
+    "min_reputation": {},
+    "completed_quests": []
+  }
+}

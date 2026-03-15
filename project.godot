@@ -18,6 +18,8 @@ config/features=PackedStringArray("4.3", "Forward Plus")
 
 GameEvents="*res://systems/game_events.gd"
 EconomyManager="*res://systems/economy/economy_manager.gd"
+FactionManager="*res://systems/quests/faction_manager.gd"
+QuestManager="*res://systems/quests/quest_manager.gd"
 
 [display]
 

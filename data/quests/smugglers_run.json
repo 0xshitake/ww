@@ -1,0 +1,27 @@
+{
+  "id": "smugglers_run",
+  "title": "Smuggler's Run",
+  "description": "A shady figure in Tortuga needs a large shipment of rum moved to Cartagena under cover of night. No questions asked, and the pay is good. The Spanish authorities there have a taste for contraband.",
+  "faction": "pirates",
+  "available_at": "tortuga",
+  "objectives": [
+    {
+      "id": "deliver_rum",
+      "type": "deliver",
+      "good_id": "rum",
+      "quantity": 10,
+      "target_port": "cartagena",
+      "description": "Deliver 10 barrels of Rum to Cartagena"
+    }
+  ],
+  "rewards": {
+    "gold": 250,
+    "reputation": {
+      "pirates": 25
+    }
+  },
+  "prerequisites": {
+    "min_reputation": {},
+    "completed_quests": []
+  }
+}
