@@ -116,7 +116,7 @@ func _draw() -> void:
 	# Draw revealed terrain.
 	if _fog.has_method("get_fog_state"):
 		var cell_states: Dictionary = _fog.get("cell_states")
-		if cell_states:
+		if cell_states != null:
 			for cell in cell_states:
 				var state: int = cell_states[cell]
 				if state == 0:  # UNEXPLORED

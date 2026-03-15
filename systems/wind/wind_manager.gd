@@ -231,7 +231,7 @@ func start_weather_event(event_type: String) -> void:
 			_weather_overlay.color = Color(0.05, 0.05, 0.1, 0.4)
 			_weather_overlay.visible = true
 		"calm":
-			pass  # No visual overlay for calm, just wind reduction
+			_target_strength = randf_range(0.0, 2.0)  # Set once, lerp toward it
 		"fog":
 			_weather_overlay.color = Color(0.7, 0.7, 0.7, 0.5)
 			_weather_overlay.visible = true
@@ -255,8 +255,8 @@ func _process_active_weather(delta: float) -> void:
 			var dir_shift := _noise.get_noise_1d(_time_elapsed * 0.15 + 200.0) * 0.8
 			wind_direction = lerp_angle(wind_direction, _target_direction + dir_shift, 0.5 * delta)
 		"calm":
-			# Calm: wind drops to 0-2 knots
-			wind_strength = lerpf(wind_strength, randf_range(0.0, 2.0), 1.5 * delta)
+			# Calm: wind drops to near-zero (target set once in start_weather_event)
+			wind_strength = lerpf(wind_strength, _target_strength, 1.5 * delta)
 			wind_strength = clampf(wind_strength, 0.0, 2.0)
 		"fog":
 			# Fog: wind slightly reduced but mostly normal
@@ -329,7 +329,7 @@ func get_compass_name(radians: float) -> String:
 	if degrees < 0:
 		degrees += 360.0
 
-	var directions := ["E", "NE", "N", "NW", "W", "SW", "S", "SE"]
+	var directions := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 	var index := int(round(degrees / 45.0)) % 8
 	return directions[index]
 

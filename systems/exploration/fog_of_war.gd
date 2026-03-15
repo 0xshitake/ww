@@ -106,10 +106,9 @@ func _set_fog_state(cell: Vector2i, state: int) -> void:
 			if current == FogState.UNEXPLORED:
 				GameEvents.tile_revealed.emit(cell)
 	elif state == FogState.EXPLORED:
-		if current == FogState.VISIBLE:
+		if current == FogState.VISIBLE or current == FogState.UNEXPLORED:
 			cell_states[cell] = FogState.EXPLORED
 			set_cell(cell, _fog_source_id, FOG_EXPLORED)
-		# If already explored or unexplored, do nothing (never downgrade explored → unexplored).
 
 
 ## Returns the fog state for a given cell.

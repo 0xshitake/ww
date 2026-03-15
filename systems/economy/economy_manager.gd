@@ -187,7 +187,7 @@ func buy_good(good_id: String, quantity: int) -> int:
 
 	# Limit by cargo capacity (weight)
 	var weight_per_unit: int = trade_good.weight
-	var remaining_capacity := CARGO_CAPACITY - cargo_weight_used
+	var remaining_capacity := get_remaining_capacity()
 	var max_by_weight := remaining_capacity / weight_per_unit
 	actual_qty = mini(actual_qty, max_by_weight)
 
@@ -249,12 +249,12 @@ func sell_good(good_id: String, quantity: int) -> int:
 	# Sell one unit at a time, accumulating gold at current price
 	var total_earned: int = 0
 	for i in range(actual_qty):
-		var unit_price := port_econ.calculate_price(trade_good)
-		total_earned += floori(unit_price)
 		var sold := port_econ.sell_stock(good_id, 1)
 		if sold == 0:
 			actual_qty = i
 			break
+		var unit_price := port_econ.calculate_price(trade_good)
+		total_earned += floori(unit_price)
 
 	if actual_qty <= 0:
 		return 0
@@ -298,9 +298,17 @@ func remove_cargo(good_id: String, quantity: int) -> void:
 	GameEvents.cargo_changed.emit(cargo.duplicate())
 
 
+## Returns the total cargo capacity (from ShipManager if available, else default).
+func get_cargo_capacity() -> int:
+	var ship_mgr := get_node_or_null("/root/ShipManager")
+	if ship_mgr and ship_mgr.current_stats:
+		return ship_mgr.current_stats.cargo_capacity
+	return CARGO_CAPACITY
+
+
 ## Returns the remaining cargo capacity in tons (accounts for provisions weight).
 func get_remaining_capacity() -> int:
-	return CARGO_CAPACITY - cargo_weight_used - provisions_weight
+	return get_cargo_capacity() - cargo_weight_used - provisions_weight
 
 
 ## Returns true if the player can buy at least one unit of this good.

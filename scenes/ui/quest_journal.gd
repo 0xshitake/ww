@@ -48,9 +48,7 @@ func _process(delta: float) -> void:
 			_notify_label.visible = false
 		elif _notify_timer < 1.0:
 			_notify_label.modulate.a = _notify_timer
-	# Refresh journal if visible
-	if _journal_visible:
-		_refresh_journal()
+	# Journal is refreshed on toggle and signal events, not every frame
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -188,10 +186,8 @@ func _show_next_offer() -> void:
 		var next_id: String = _pending_offers.pop_front()
 		var quest_mgr := _get_quest_manager()
 		if quest_mgr and quest_mgr.get_state(next_id) == QuestManager.QuestState.AVAILABLE:
-			# Verify it's not already accepted (state dict doesn't have it)
-			if not quest_mgr._quest_states.has(next_id):
-				_show_offer(next_id)
-				return
+			_show_offer(next_id)
+			return
 	# No more offers
 
 
@@ -482,6 +478,8 @@ func _on_quest_available(quest_id: String, _port_id: String) -> void:
 
 func _on_quest_accepted(_quest_id: String) -> void:
 	_update_gold_display()
+	if _journal_visible:
+		_refresh_journal()
 
 
 func _on_quest_completed(quest_id: String) -> void:
@@ -491,6 +489,8 @@ func _on_quest_completed(quest_id: String) -> void:
 		if defn:
 			_show_notification("Quest Complete: %s (+%d gold)" % [defn.title, defn.gold_reward])
 	_update_gold_display()
+	if _journal_visible:
+		_refresh_journal()
 
 
 func _on_quest_objective_completed(quest_id: String, objective_id: String) -> void:

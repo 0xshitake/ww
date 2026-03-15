@@ -341,6 +341,9 @@ func _load_quest_file(path: String) -> void:
 		push_warning("QuestManager: JSON parse error in '%s': %s" % [path, json.get_error_message()])
 		return
 
+	if not json.data is Dictionary:
+		push_warning("QuestManager: expected JSON object in '%s'" % path)
+		return
 	var data: Dictionary = json.data
 	var defn := QuestDefinition.from_json(data)
 	if defn.id.is_empty():
@@ -358,6 +361,12 @@ func _get_faction_manager() -> Node:
 
 func _debug_add_cargo() -> void:
 	var test_goods := ["rum", "silk", "spices", "timber", "cotton"]
+	var econ := get_node_or_null("/root/EconomyManager")
 	for good_id in test_goods:
 		_cargo[good_id] = _cargo.get(good_id, 0) + 10
-	print("QuestManager [DEBUG]: added 10 of each test good. Cargo: %s" % str(_cargo))
+		if econ:
+			econ.cargo[good_id] = econ.cargo.get(good_id, 0) + 10
+	if econ:
+		econ._recalculate_cargo_weight()
+		GameEvents.cargo_changed.emit(econ.cargo.duplicate())
+	print("QuestManager [DEBUG]: added 10 of each test good")

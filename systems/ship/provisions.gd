@@ -33,9 +33,7 @@ func setup(starting_days: float = 30.0) -> void:
 func tick(delta: float) -> Dictionary:
 	var events := { "low": false, "depleted": false }
 	if days_remaining <= 0.0:
-		# Already depleted — keep signaling each tick for starvation logic
-		events.depleted = true
-		return events
+		return events  # Already depleted — starvation handled by ShipManager directly
 
 	_elapsed += delta
 	if _elapsed >= SECONDS_PER_DAY:

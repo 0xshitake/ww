@@ -42,6 +42,8 @@ func _ready() -> void:
 	call_deferred("_connect_logbook")
 
 
+var _connect_attempts: int = 0
+
 func _connect_logbook() -> void:
 	_exploration_mgr = get_node_or_null("/root/ExplorationManager")
 	if _exploration_mgr:
@@ -49,8 +51,11 @@ func _connect_logbook() -> void:
 		if _logbook and _logbook.has_signal("entry_added"):
 			_logbook.entry_added.connect(_on_entry_added)
 	else:
-		# Retry next frame if ExplorationManager isn't ready yet.
-		call_deferred("_connect_logbook")
+		_connect_attempts += 1
+		if _connect_attempts < 120:
+			call_deferred("_connect_logbook")
+		else:
+			push_warning("LogbookPanel: ExplorationManager not found after %d attempts" % _connect_attempts)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -198,11 +203,11 @@ func _add_entry_widget(entry: Dictionary) -> void:
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 2)
 
-	# Timestamp.
+	# Timestamp — use elapsed minutes:seconds since game start.
 	var ts: float = entry.get("timestamp", 0.0)
-	var minutes := int(ts) / 60
-	var seconds := int(ts) % 60
-	var ts_text := "Day %d, %02d:%02d" % [minutes / 24 + 1, (minutes % 24), seconds]
+	var total_min := int(ts) / 60
+	var secs := int(ts) % 60
+	var ts_text := "%d min %02d sec" % [total_min, secs]
 
 	var ts_label := Label.new()
 	ts_label.text = ts_text

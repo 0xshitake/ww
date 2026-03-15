@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 	_display_direction = lerp_angle(_display_direction, _current_direction, 4.0 * delta)
 	# Wind arrow points in the direction wind is blowing (rotation in radians)
 	# Subtract PI/2 because Polygon2D "up" is -Y, and rotation 0 = right (east)
-	_wind_arrow.rotation = _display_direction - PI / 2.0
+	_wind_arrow.rotation = _display_direction + PI / 2.0
 
 
 func _on_wind_changed(direction: float, strength: float) -> void:
@@ -216,6 +216,6 @@ func _get_compass_from_name() -> String:
 	if degrees < 0:
 		degrees += 360.0
 
-	var directions := ["E", "NE", "N", "NW", "W", "SW", "S", "SE"]
+	var directions := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 	var index := int(round(degrees / 45.0)) % 8
 	return directions[index]

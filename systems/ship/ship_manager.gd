@@ -48,6 +48,7 @@ var _morale_timer: float = 0.0
 const MORALE_TICK_INTERVAL: float = 10.0  # seconds between morale ticks
 
 var _starvation_timer: float = 0.0
+var _starvation_morale_timer: float = 0.0
 const STARVATION_INTERVAL: float = 30.0  # seconds between crew deaths from starvation
 
 # --- Ship node reference ---
@@ -212,13 +213,15 @@ func _tick_provisions(delta: float) -> void:
 func _tick_starvation(delta: float) -> void:
 	if not provisions.is_depleted():
 		_starvation_timer = 0.0
+		_starvation_morale_timer = 0.0
 		return
 
-	# Morale drops rapidly when starving
 	_starvation_timer += delta
+	_starvation_morale_timer += delta
 
-	# Extra morale penalty every tick interval
-	if fmod(_starvation_timer, MORALE_TICK_INTERVAL) < delta:
+	# Morale penalty every tick interval (accumulator drain, not fmod)
+	if _starvation_morale_timer >= MORALE_TICK_INTERVAL:
+		_starvation_morale_timer -= MORALE_TICK_INTERVAL
 		var tier_changed := crew.adjust_morale(-5.0)
 		if tier_changed:
 			GameEvents.crew_morale_changed.emit(crew.current_tier)
@@ -344,7 +347,7 @@ func get_hull_percentage() -> float:
 # === Signal handlers ===
 
 func _on_weather_event_started(event_type: String) -> void:
-	if event_type == "storm":
+	if event_type == "storm" and not is_docked:
 		# Random section takes 10-25 damage
 		var sections := hull_sections.keys()
 		var target_section: String = sections[_rng.randi_range(0, sections.size() - 1)]
