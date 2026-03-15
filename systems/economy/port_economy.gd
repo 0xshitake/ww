@@ -13,6 +13,10 @@ const STOCK_TIERS: Array[Dictionary] = [
 ]
 
 var port_id: String = ""
+## Faction that controls this port (affects prices based on reputation).
+var faction_id: String = ""
+## Price multiplier from faction reputation (1.0 = neutral, <1.0 = friendly, >1.0 = hostile).
+var reputation_modifier: float = 1.0
 ## good_id -> current stock (int, 0..MAX_STOCK)
 var stocks: Dictionary = {}
 ## good_id -> price the player last saw (float). Used for trend arrows.
@@ -54,11 +58,12 @@ func get_price_tier(good_id: String) -> Dictionary:
 
 
 ## Calculates the current price for a good at this port.
+## Applies stock tier multiplier and faction reputation modifier.
 func calculate_price(trade_good: TradeGood) -> float:
 	var tier := get_price_tier(trade_good.good_id)
 	if tier.is_empty():
 		return 0.0
-	return float(trade_good.base_price) * tier.multiplier
+	return float(trade_good.base_price) * tier.multiplier * reputation_modifier
 
 
 ## Returns the trend direction compared to last seen price.

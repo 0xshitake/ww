@@ -11,10 +11,25 @@ const RECOVERY_PER_TICK: int = 2  # stock units recovered toward midpoint
 const MIN_PORT_GOODS: int = 4
 const MAX_PORT_GOODS: int = 8
 
+# Port-to-faction mapping for reputation price modifiers
+const PORT_FACTIONS: Dictionary = {
+	"san_miguel": "spain", "havana": "spain", "cartagena": "spain",
+	"port_royal": "england", "nassau": "england",
+	"bridgetown": "netherlands", "maracaibo": "netherlands",
+	"tortuga": "pirates",
+}
+
+# Price modifier per reputation tier (index = tier 0..7)
+const REPUTATION_PRICE_MODIFIERS: Array[float] = [
+	1.50, 1.30, 1.15, 1.00, 0.95, 0.90, 0.85, 0.80
+]
+
 var player_gold: int = STARTING_GOLD
 ## cargo: Dictionary  good_id -> quantity (int)
 var cargo: Dictionary = {}
 var cargo_weight_used: int = 0
+## Weight reserved by provisions (updated by ShipManager each frame).
+var provisions_weight: int = 30
 
 ## good_id -> TradeGood resource
 var goods_catalog: Dictionary = {}
@@ -31,9 +46,10 @@ func _ready() -> void:
 	_load_goods_catalog()
 	_setup_npc_timer()
 
-	# Subscribe to navigation signals
+	# Subscribe to signals
 	GameEvents.player_docked.connect(_on_player_docked)
 	GameEvents.player_departed.connect(_on_player_departed)
+	GameEvents.reputation_changed.connect(_on_reputation_changed)
 
 	# Defer port economy initialization to let WorldGenerator finish
 	call_deferred("_initialize_port_economies")
@@ -90,6 +106,7 @@ func _initialize_port_economies() -> void:
 		rng.seed = hash(str(_world_seed) + port_id)
 
 		var port_econ := PortEconomy.new(port_id)
+		port_econ.faction_id = PORT_FACTIONS.get(port_id, "")
 		var num_goods := rng.randi_range(MIN_PORT_GOODS, MAX_PORT_GOODS)
 		num_goods = mini(num_goods, all_good_ids.size())
 
@@ -281,9 +298,9 @@ func remove_cargo(good_id: String, quantity: int) -> void:
 	GameEvents.cargo_changed.emit(cargo.duplicate())
 
 
-## Returns the remaining cargo capacity in tons.
+## Returns the remaining cargo capacity in tons (accounts for provisions weight).
 func get_remaining_capacity() -> int:
-	return CARGO_CAPACITY - cargo_weight_used
+	return CARGO_CAPACITY - cargo_weight_used - provisions_weight
 
 
 ## Returns true if the player can buy at least one unit of this good.
@@ -338,3 +355,14 @@ func get_current_port_economy() -> PortEconomy:
 ## Get a specific port's economy by ID.
 func get_port_economy(port_id: String) -> PortEconomy:
 	return port_economies.get(port_id)
+
+
+func _on_reputation_changed(faction_id: String, _old_tier: int, new_tier: int) -> void:
+	var modifier: float = REPUTATION_PRICE_MODIFIERS[clampi(new_tier, 0, 7)]
+	for port_id in port_economies:
+		var port_econ: PortEconomy = port_economies[port_id]
+		if port_econ.faction_id == faction_id:
+			port_econ.reputation_modifier = modifier
+	# Refresh prices at current port if affected
+	if not _current_port_id.is_empty():
+		_emit_price_updates(_current_port_id)

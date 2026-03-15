@@ -150,6 +150,7 @@ func _process(delta: float) -> void:
 	_tick_provisions(delta)
 	_tick_starvation(delta)
 	_apply_modifiers()
+	_sync_provisions_weight()
 
 
 func _ensure_ship_reference() -> void:
@@ -227,6 +228,13 @@ func _tick_starvation(delta: float) -> void:
 		_starvation_timer -= STARVATION_INTERVAL
 		crew.lose_crew(1)
 		GameEvents.crew_count_changed.emit(crew.current_crew, crew.max_crew)
+
+
+## Keep EconomyManager's provisions_weight in sync with actual provisions.
+func _sync_provisions_weight() -> void:
+	var econ := get_node_or_null("/root/EconomyManager")
+	if econ:
+		econ.provisions_weight = int(ceilf(provisions.days_remaining))
 
 
 # === Damage / Repair ===
