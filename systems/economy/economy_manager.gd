@@ -24,7 +24,11 @@ const REPUTATION_PRICE_MODIFIERS: Array[float] = [
 	1.50, 1.30, 1.15, 1.00, 0.95, 0.90, 0.85, 0.80
 ]
 
-var player_gold: int = STARTING_GOLD
+var player_gold: int = STARTING_GOLD:
+	set(value):
+		if value != player_gold:
+			player_gold = value
+			GameEvents.gold_changed.emit(player_gold)
 ## cargo: Dictionary  good_id -> quantity (int)
 var cargo: Dictionary = {}
 var cargo_weight_used: int = 0

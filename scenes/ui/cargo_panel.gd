@@ -26,6 +26,7 @@ func _ready() -> void:
 	GameEvents.player_departed.connect(_on_player_departed)
 	GameEvents.cargo_changed.connect(_on_cargo_changed)
 	GameEvents.trade_completed.connect(_on_trade_completed)
+	GameEvents.gold_changed.connect(_on_gold_changed)
 
 	# Initial update deferred to let EconomyManager initialize
 	call_deferred("_update_display")
@@ -175,6 +176,11 @@ func _on_player_departed(_port_id: String) -> void:
 
 
 func _on_cargo_changed(_cargo: Dictionary) -> void:
+	if not _market_open:
+		_update_display()
+
+
+func _on_gold_changed(_new_amount: int) -> void:
 	if not _market_open:
 		_update_display()
 

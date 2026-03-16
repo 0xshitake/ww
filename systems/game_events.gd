@@ -13,6 +13,7 @@ signal port_discovered(port_id: String)
 signal region_entered(region_id: String)
 
 # === Economy ===
+signal gold_changed(new_amount: int)
 signal trade_completed(port_id: String, good_id: String, quantity: int, is_buy: bool)
 signal cargo_changed(cargo: Dictionary)
 signal price_updated(port_id: String, good_id: String, new_price: float)

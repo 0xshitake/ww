@@ -466,6 +466,7 @@ func _connect_signals() -> void:
 	GameEvents.quest_objective_completed.connect(_on_quest_objective_completed)
 	GameEvents.reputation_changed.connect(_on_reputation_changed)
 	GameEvents.player_departed.connect(_on_player_departed)
+	GameEvents.gold_changed.connect(_on_gold_changed)
 
 
 func _on_quest_available(quest_id: String, _port_id: String) -> void:
@@ -515,6 +516,10 @@ func _on_reputation_changed(faction_id: String, _old_tier: int, new_tier: int) -
 	_show_notification("%s standing: %s" % [display_name, tier_name])
 	if _journal_visible:
 		_refresh_journal()
+
+
+func _on_gold_changed(_new_amount: int) -> void:
+	_update_gold_display()
 
 
 func _on_player_departed(_port_id: String) -> void:
