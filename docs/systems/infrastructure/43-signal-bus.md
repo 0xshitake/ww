@@ -31,7 +31,7 @@ None. GameEvents performs no computation.
 
 ## 6. Signal Contract
 
-All 25 signals are listed below, organized by category. For each signal the table shows: the exact GDScript declaration, which systems **emit** it, and which systems **subscribe** to it.
+All 26 signals are listed below, organized by category. For each signal the table shows: the exact GDScript declaration, which systems **emit** it, and which systems **subscribe** to it.
 
 Emitter and subscriber abbreviations:
 - **Ship** = `scenes/ship/ship.gd` (the player ship node)
@@ -79,13 +79,16 @@ Emitter and subscriber abbreviations:
 
 **`region_entered`** is declared and subscribed to by ExplorationManager (for logbook recording), but no system currently emits it. It is reserved for when the world is divided into named geographic regions and the player crosses a boundary.
 
-### 6.3 Economy (3 signals)
+### 6.3 Economy (4 signals)
 
 | # | Signal Declaration | Emitters | Subscribers |
 |---|---|---|---|
-| 7 | `trade_completed(port_id: String, good_id: String, quantity: int, is_buy: bool)` | Econ | Quest, Explore, Cargo |
-| 8 | `cargo_changed(cargo: Dictionary)` | Econ, Quest *(debug)* | Market, Cargo |
-| 9 | `price_updated(port_id: String, good_id: String, new_price: float)` | Econ | Market |
+| 7 | `gold_changed(new_amount: int)` | Econ (setter on `player_gold`) | Journal, Cargo |
+| 8 | `trade_completed(port_id: String, good_id: String, quantity: int, is_buy: bool)` | Econ | Quest, Explore, Cargo |
+| 9 | `cargo_changed(cargo: Dictionary)` | Econ, Quest *(debug)* | Market, Cargo |
+| 10 | `price_updated(port_id: String, good_id: String, new_price: float)` | Econ | Market |
+
+**`gold_changed`** fires whenever `player_gold` is mutated, via its setter on EconomyManager. `new_amount` is the new gold balance after the change. This enables reactive UI updates for any gold mutation -- trades, quest rewards, repairs, and provision restocks -- without piggybacking on unrelated signals.
 
 **`trade_completed`** fires after a buy or sell transaction succeeds. `is_buy` is `true` for purchases, `false` for sales. `quantity` is the number of units actually transacted (may be less than requested). QuestManager uses it to track cargo for delivery objectives. ExplorationManager records the trade in the logbook. CargoPanel refreshes its display.
 
@@ -97,11 +100,11 @@ Emitter and subscriber abbreviations:
 
 | # | Signal Declaration | Emitters | Subscribers |
 |---|---|---|---|
-| 10 | `quest_available(quest_id: String, port_id: String)` | Quest | Journal |
-| 11 | `quest_accepted(quest_id: String)` | Quest | Explore, Journal |
-| 12 | `quest_objective_completed(quest_id: String, objective_id: String)` | Quest | Journal |
-| 13 | `quest_completed(quest_id: String)` | Quest | Explore, Journal |
-| 14 | `quest_failed(quest_id: String)` | *(not yet emitted)* | *(no current subscribers)* |
+| 11 | `quest_available(quest_id: String, port_id: String)` | Quest | Journal |
+| 12 | `quest_accepted(quest_id: String)` | Quest | Explore, Journal |
+| 13 | `quest_objective_completed(quest_id: String, objective_id: String)` | Quest | Journal |
+| 14 | `quest_completed(quest_id: String)` | Quest | Explore, Journal |
+| 15 | `quest_failed(quest_id: String)` | *(not yet emitted)* | *(no current subscribers)* |
 
 **`quest_available`** is emitted when the player docks at a port and a quest definition's `available_at` matches the port, its prerequisites are met, and the quest has not already been accepted/completed/failed. It informs the QuestJournal UI to display an "available quest" indicator.
 
@@ -117,7 +120,7 @@ Emitter and subscriber abbreviations:
 
 | # | Signal Declaration | Emitters | Subscribers |
 |---|---|---|---|
-| 15 | `reputation_changed(faction_id: String, old_tier: int, new_tier: int)` | Faction | Econ, Journal |
+| 16 | `reputation_changed(faction_id: String, old_tier: int, new_tier: int)` | Faction | Econ, Journal |
 
 **`reputation_changed`** fires only when a faction tier boundary is crossed (not on every fractional reputation change). Tier values are integers 0-7. EconomyManager uses it to update `reputation_modifier` on all ports belonging to that faction and re-emit `price_updated`. QuestJournal refreshes the faction reputation display. Note: FactionManager may emit this signal twice per `change_reputation()` call -- once for the primary faction and once for each rival via conflict transmission.
 
@@ -125,10 +128,10 @@ Emitter and subscriber abbreviations:
 
 | # | Signal Declaration | Emitters | Subscribers |
 |---|---|---|---|
-| 16 | `wind_changed(direction: float, strength: float)` | Wind | Ship, HUD, WindHUD |
-| 17 | `weather_changed(weather_type: String, intensity: float)` | Wind | *(no current subscribers)* |
-| 18 | `weather_event_started(event_type: String)` | Wind | ShipMgr, Explore, WindHUD |
-| 19 | `weather_event_ended(event_type: String)` | Wind | WindHUD |
+| 17 | `wind_changed(direction: float, strength: float)` | Wind | Ship, HUD, WindHUD |
+| 18 | `weather_changed(weather_type: String, intensity: float)` | Wind | *(no current subscribers)* |
+| 19 | `weather_event_started(event_type: String)` | Wind | ShipMgr, Explore, WindHUD |
+| 20 | `weather_event_ended(event_type: String)` | Wind | WindHUD |
 
 **`wind_changed`** is emitted every `_process()` frame by WindManager. `direction` is in radians (0 = East, PI/2 = South). `strength` is in knots (0.0-30.0). Ship.gd uses it to calculate wind-relative speed modifiers. HUD and WindHUD display it to the player.
 
@@ -142,12 +145,12 @@ Emitter and subscriber abbreviations:
 
 | # | Signal Declaration | Emitters | Subscribers |
 |---|---|---|---|
-| 20 | `ship_damaged(section: String, amount: float)` | ShipMgr | ShipUI |
-| 21 | `ship_repaired(section: String, amount: float)` | ShipMgr | ShipUI |
-| 22 | `crew_morale_changed(new_tier: int)` | ShipMgr | ShipUI |
-| 23 | `crew_count_changed(new_count: int, max_count: int)` | ShipMgr | *(no current subscribers)* |
-| 24 | `provisions_low(days_remaining: int)` | ShipMgr | ShipUI |
-| 25 | `provisions_depleted()` | ShipMgr | ShipUI |
+| 21 | `ship_damaged(section: String, amount: float)` | ShipMgr | ShipUI |
+| 22 | `ship_repaired(section: String, amount: float)` | ShipMgr | ShipUI |
+| 23 | `crew_morale_changed(new_tier: int)` | ShipMgr | ShipUI |
+| 24 | `crew_count_changed(new_count: int, max_count: int)` | ShipMgr | *(no current subscribers)* |
+| 25 | `provisions_low(days_remaining: int)` | ShipMgr | ShipUI |
+| 26 | `provisions_depleted()` | ShipMgr | ShipUI |
 
 **`ship_damaged`** fires after `apply_damage()` reduces a hull section's HP. `section` is one of `"bow"`, `"port"`, `"starboard"`, `"stern"`. `amount` is the actual HP lost (clamped to available HP). ShipStatus UI updates the hull diagram.
 
@@ -163,18 +166,18 @@ Emitter and subscriber abbreviations:
 
 ### Signal Count Summary
 
-The file declares **25 signals** in the GDScript source (`game_events.gd`, lines 6-42).
+The file declares **26 signals** in the GDScript source (`game_events.gd`, lines 6-43).
 
 | Category | Count |
 |---|---|
 | Navigation | 3 |
 | Exploration | 3 |
-| Economy | 3 |
+| Economy | 4 |
 | Quests | 5 |
 | Factions | 1 |
 | Wind & Weather | 4 |
 | Ship & Crew | 6 |
-| **Total** | **25** |
+| **Total** | **26** |
 
 ## 7. State Machines and Transitions
 
@@ -182,7 +185,7 @@ Not applicable. GameEvents has no state.
 
 ## 8. Edge Cases and Boundary Behavior
 
-**Signal ordering within a frame.** When a single action triggers multiple signals (e.g., a buy transaction emits `trade_completed`, then `cargo_changed`, then `price_updated`), they fire synchronously in that exact order within the same frame. Subscribers that depend on seeing `trade_completed` before `cargo_changed` can rely on this ordering because EconomyManager calls them sequentially.
+**Signal ordering within a frame.** When a single action triggers multiple signals (e.g., a buy transaction emits `gold_changed` via the setter, then `trade_completed`, then `cargo_changed`, then `price_updated`), they fire synchronously in that exact order within the same frame. Subscribers that depend on seeing `trade_completed` before `cargo_changed` can rely on this ordering because EconomyManager calls them sequentially.
 
 **No subscribers.** A signal with zero subscribers emits silently. This is by Godot design. Signals like `tile_revealed`, `quest_failed`, and `weather_changed` currently have no subscribers and that is safe.
 

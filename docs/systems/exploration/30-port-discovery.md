@@ -24,6 +24,7 @@ Port discovery is orchestrated by `ExplorationManager`, which acts as the centra
 |------|------|-------|---------|
 | `discovered_ports` | `Dictionary[String, bool]` | Keys are port_id strings, values are always `true`. Grows monotonically — entries are never removed. | `{}` (empty) |
 | `_port_id_to_node` | `Dictionary[String, Node]` | Maps port_id to the corresponding port scene node. Populated once during `_setup_world()`. | `{}` (empty) |
+| `_terrain` | `TileMapLayer` | Cached reference to the `World/Terrain` TileMapLayer. Set once in `_setup_world()`. Used by `_check_port_discovery()` for `local_to_map()` calls. | `null` |
 | `_ports_node` | `Node2D` | Reference to the `World/Ports` container node. `null` if not found. | `null` |
 | `_world_ready` | `bool` | `true` after `_setup_world()` completes successfully. | `false` |
 | `fog_of_war` | `TileMapLayer` | Reference to the injected FogOfWar node. | `null` |
@@ -47,20 +48,22 @@ Run once via `call_deferred` after `_ready()`:
 1. Find the World root node (must be named "World" and be `current_scene`).
 2. If not found, retry next frame via `call_deferred("_setup_world")`.
 3. Create and inject a FogOfWar TileMapLayer into the World scene tree, positioned after Terrain.
-4. Find the `Ports` container node under World.
-5. For each child port node:
-   - Read `port_id` (exported String property).
-   - Cache the mapping `_port_id_to_node[port_id] = port`.
-   - Set `Visual` child node's `visible = false`.
-   - Set `Label` child node's `visible = false`.
-6. Set `_world_ready = true`.
-7. If a ship already exists, perform an initial vision update at the ship's current cell.
+4. Cache `_terrain` reference from `World/Terrain` (used by `_check_port_discovery()` for `local_to_map()` calls, replacing the previous per-call `_find_terrain()` helper).
+5. Find the `Ports` container node under World.
+6. For each child port node:
+   - Hide `Visual` and `Label` child nodes (`visible = false`) regardless of whether the port has a valid `port_id`. This ensures all port visuals start hidden, even if a port node is misconfigured.
+   - If the port has a non-empty `port_id`, cache the mapping `_port_id_to_node[port_id] = port` for discovery tracking.
+7. Set `_world_ready = true`.
+8. If a ship already exists, perform an initial vision update at the ship's current cell.
 
 ### 5.2 Port Discovery Check (`_check_port_discovery`)
 
 Called on every `player_moved` signal, after `fog_of_war.update_vision()`:
 
 ```
+if not _ports_node or not _terrain:
+    return                                       # Guard: need both references
+
 vision_r_sq = VISION_RADIUS * VISION_RADIUS    # 64
 
 for each port in Ports.get_children():
@@ -68,13 +71,15 @@ for each port in Ports.get_children():
     if pid is empty OR discovered_ports.has(pid):
         continue                                 # Skip empty IDs and already discovered
 
-    port_cell = terrain.local_to_map(port.global_position)
+    port_cell = _terrain.local_to_map(port.global_position)
     diff = port_cell - ship_cell
     dist_sq = diff.x * diff.x + diff.y * diff.y
 
     if dist_sq <= vision_r_sq:
         _discover_port(port, pid)
 ```
+
+`_terrain` is the cached `TileMapLayer` reference set once in `_setup_world()`. The guard at the top ensures the check is skipped if the terrain reference was not resolved.
 
 **Worked example:**
 
@@ -195,7 +200,7 @@ This is a one-way transition. Once discovered, a port remains visible for the re
 
 | Edge Case | Behavior |
 |-----------|----------|
-| Port has no `port_id` property | The port_id is read via `port.get("port_id")` which returns `null` for missing properties. The null-coalescing fallback produces an empty string, which causes the port to be skipped entirely (never discovered). |
+| Port has no `port_id` property | The port's Visual and Label children are still hidden during `_setup_world()` (all ports are hidden unconditionally). The port_id is read via `port.get("port_id")` which returns `null` for missing properties; the null-coalescing fallback produces an empty string. Such ports are not added to `_port_id_to_node` and are skipped during discovery checks (never discovered, never revealed). |
 | Port has `port_id` but no `port_name` | `_get_port_name()` falls back to converting the port_id string: underscores become spaces, each word capitalized. `_discover_port()` similarly falls back to port_id for the logbook entry. |
 | Port has no Visual or Label child | `get_node_or_null()` returns null; the visibility setter is skipped. The port is still marked as discovered in the dictionary and the signal is still emitted. |
 | World node not found on first attempt | `_setup_world()` retries on the next frame via `call_deferred`. This repeats indefinitely until the World node appears in the scene tree. |
@@ -203,7 +208,7 @@ This is a one-way transition. Once discovered, a port remains visible for the re
 | Port exactly at VISION_RADIUS distance | The check uses `<=` (not `<`), so a port exactly 8 tiles away (dist_sq = 64) IS discovered. |
 | Ship teleports (moves multiple cells in one frame) | Only the final cell position triggers discovery check. Ports near intermediate positions may not be discovered until the ship returns to that area. |
 | `_check_port_discovery()` called before `_world_ready` | The handler `_on_player_moved()` returns early if `!_world_ready` or `!fog_of_war`. |
-| Port discovery with no Terrain node | `_find_terrain()` returns null, causing `_check_port_discovery()` to return early. No ports can be discovered without terrain (since cell coordinates require terrain's `local_to_map`). |
+| Port discovery with no Terrain node | `_terrain` is null (not resolved in `_setup_world()`), causing `_check_port_discovery()` to return early via the `not _terrain` guard. No ports can be discovered without terrain (since cell coordinates require terrain's `local_to_map`). |
 | Duplicate port_ids in the scene | `_port_id_to_node` maps to the last port encountered during iteration. Discovery marks the port_id as discovered, so only the first port with that ID triggers the discovery flow. The second port with the same ID is skipped because `discovered_ports.has(pid)` is already true. |
 
 ## 9. Data Format

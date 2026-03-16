@@ -45,6 +45,8 @@ Damage sources in the current build are limited to storms (random section, rando
 section_max = hull_max / 4.0
 ```
 
+`switch_ship()` resets all hull sections to full, restores `sail_condition` to 100%, and resets all timers (`_morale_timer`, `_starvation_timer`, `_starvation_morale_timer`) to 0.0, ensuring a clean state when the player changes ship type.
+
 **Worked example -- Sloop:**
 ```
 hull_max = 100.0
@@ -62,12 +64,13 @@ Each section starts at 75.0 HP.
 ### apply_damage(section, amount)
 
 ```
+amount = max(amount, 0.0)                                 # Guard against negative values
 actual = min(amount, hull_sections[section])
 hull_sections[section] = max(hull_sections[section] - actual, 0.0)
 emit ship_damaged(section, actual)
 ```
 
-The `actual` variable prevents over-subtraction. If a section has 10 HP remaining and takes 25 damage, `actual` = 10 and the section goes to 0.0, not -15.
+Negative amounts are clamped to 0.0 at the top of the method, preventing accidental healing via negative damage. The `actual` variable prevents over-subtraction. If a section has 10 HP remaining and takes 25 damage, `actual` = 10 and the section goes to 0.0, not -15.
 
 **Worked example:**
 ```
@@ -130,8 +133,8 @@ sail_condition = 100.0 - 11.2 = 88.8%
 
 | Signal | Parameters | When |
 |--------|------------|------|
-| `GameEvents.ship_damaged` | `section: String, amount: float` | After `apply_damage()` reduces a section's HP. `amount` is the actual HP lost (may be less than requested if section was near zero). |
-| `GameEvents.ship_repaired` | `section: String, amount: float` | After `repair_section()` restores HP to a section. `amount` is HP restored. |
+| `GameEvents.ship_damaged` | `section: String, amount: float` | After `apply_damage()` reduces a hull section's HP (`section` = "bow"/"port"/"starboard"/"stern"), or after `apply_sail_damage()` reduces sail condition (`section` = "sails"). `amount` is the actual damage dealt (may be less than requested if the section/sails were near zero). |
+| `GameEvents.ship_repaired` | `section: String, amount: float` | After `repair_section()` restores HP to a section, or `repair_sails()` restores sail condition. `amount` is the value restored. |
 
 ### Subscribes
 
@@ -163,7 +166,7 @@ Overall hull percentage drives a separate color scheme on the hull bar in ship_s
 | Storm fires while docked | No damage applied (guarded by `is_docked` check in `_on_weather_event_started`). |
 | All four sections at 0.0 (0% hull) | Ship continues operating. There is no sinking or destruction mechanic yet. `hull_percentage` returns 0.0. |
 | `hull_max` is 0.0 (impossible in practice) | `get_hull_percentage()` returns 0.0 due to the `max_hull <= 0.0` guard. |
-| Negative damage amount | `apply_damage` would increase section HP because `maxf(section - (-amount), 0.0)` = `section + amount`. This is technically a bug but cannot occur through any current code path since `randf_range(10.0, 25.0)` always returns positive values. |
+| Negative damage amount | Both `apply_damage()` and `apply_sail_damage()` clamp the amount to `maxf(amount, 0.0)` at the top, so negative values are treated as zero damage. No HP change occurs and no signal is emitted (since `actual` would be 0.0). |
 
 ## 9. Data Format
 
@@ -204,6 +207,5 @@ String keys are lowercase. UI code calls `.capitalize()` for display (e.g., "bow
 - **No sinking mechanic.** A ship at 0% hull continues sailing. A future implementation should trigger a game-over or lifeboat sequence when total hull reaches zero.
 - **No directional damage source.** Storm damage picks a random section. Future combat should calculate which section faces the attacker based on relative heading.
 - **No damage-over-time effects.** There is no hull leak mechanic where a damaged section slowly worsens (e.g., taking on water). This would add depth to the repair decision.
-- **Negative damage is not guarded.** If a negative value were passed to `apply_damage()`, it would heal the section. An explicit `maxf(amount, 0.0)` guard should be added.
 - **No per-section repair priority.** The UI exposes individual section repair buttons, but there is no "repair all" convenience action.
 - **No hull condition effect on gameplay.** Low hull has no mechanical consequence (no speed penalty, no crew morale impact). Future work could tie hull percentage to morale decay or movement penalties.

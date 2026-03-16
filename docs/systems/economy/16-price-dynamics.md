@@ -97,34 +97,34 @@ for i in range(actual_qty):
 
 **Total cost: 87 gold** for 5 units of Rum. The price jumped at unit 4 when stock crossed from Normal to Low tier.
 
-Note: Stock = 40, ratio = 0.40 falls in Normal tier because 0.40 >= 0.4 (Normal min_ratio). Stock = 39, ratio = 0.39 falls in Low because 0.39 < 0.4.
+Note: Stock = 40, ratio = 0.40 falls in Normal tier because 0.40 >= 0.4 (Normal min_ratio) and 0.40 < 0.6 (Normal max_ratio). Stock = 39, ratio = 0.39 falls in Low because 0.39 >= 0.2 and 0.39 < 0.4.
 
 ### 5.3 Per-Unit Sell Accumulation
 
-Selling works similarly but in reverse -- stock increases, prices potentially decrease:
+Selling works symmetrically with buying -- price is calculated BEFORE the stock mutation:
 
 ```
 total_earned = 0
 for i in range(actual_qty):
-    sold = port_econ.sell_stock(good_id, 1)   # stock increases by 1
+    unit_price = port_econ.calculate_price(trade_good)  # price BEFORE stock increase
+    sold = port_econ.sell_stock(good_id, 1)              # stock increases by 1
     if sold == 0:
         actual_qty = i
         break
-    unit_price = port_econ.calculate_price(trade_good)  # price AFTER stock increase
     total_earned += floori(unit_price)
 ```
 
-**Important difference from buying:** The sell path calls `sell_stock()` FIRST (increasing stock), THEN calculates price. So the player gets the lower post-increase price. In contrast, buying calculates price FIRST at current stock, THEN calls `buy_stock()`.
+**Symmetric with buying:** Both buy and sell calculate the price at the current stock level BEFORE mutating stock. This means the player gets the pre-increase price on sells, matching the pre-decrease price they pay on buys.
 
 **Worked example -- Selling 3 Coffee at stock=59, neutral port:**
 
-| Unit | Stock Before | sell_stock() | Stock After | Ratio After | Tier | Raw Price | floori() | Running Total |
+| Unit | Stock Before | Ratio | Tier | Raw Price | floori() | sell_stock() | Stock After | Running Total |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 59 | +1 | 60 | 0.60 | Normal (1.0) | 18.0 | 18 | 18 |
-| 2 | 60 | +1 | 61 | 0.61 | Abundant (0.7) | 12.6 | 12 | 30 |
-| 3 | 61 | +1 | 62 | 0.62 | Abundant (0.7) | 12.6 | 12 | 42 |
+| 1 | 59 | 0.59 | Normal (1.0) | 18.0 | 18 | +1 | 60 | 18 |
+| 2 | 60 | 0.60 | Normal (1.0) | 18.0 | 18 | +1 | 61 | 36 |
+| 3 | 61 | 0.61 | Abundant (0.7) | 12.6 | 12 | +1 | 62 | 48 |
 
-**Total earned: 42 gold** for 3 units. The price dropped at unit 2 when stock crossed into Abundant tier.
+**Total earned: 48 gold** for 3 units. The price dropped at unit 3 when stock had already crossed into Abundant tier. Compare with the old behavior where price was calculated after the stock increase: the player now earns the higher pre-mutation price for each unit.
 
 ### 5.4 Buy-Sell Spread
 
@@ -321,7 +321,7 @@ The current design is intentional: it acts as a transaction tax that prevents mi
 
 | Limitation | Impact | Future Direction |
 |---|---|---|
-| Sell calculates price AFTER stock increase | Player gets worse price on sell than expected | Consider calculating sell price before stock change for symmetry with buy |
+| ~~Sell calculates price AFTER stock increase~~ | ~~Resolved.~~ Sell now calculates price BEFORE `sell_stock()`, matching buy behavior | -- |
 | No transaction history | Cannot audit past trades or show profit/loss per good | Add trade log to Logbook system |
 | No price floor/ceiling | Extreme combinations (Scarce + hostile) can make goods unaffordable | Add min/max price clamps |
 | No demand elasticity | All goods use the same tier multipliers regardless of good type | Add per-good demand curves |

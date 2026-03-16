@@ -28,7 +28,7 @@ Port placement selects valid coastal locations for dockable ports after terrain 
 |---|---|---|---|---|
 | `PORT_NAMES` | `["San Miguel", "Port Royal", "Nassau", "Havana", "Cartagena", "Tortuga", "Bridgetown", "Maracaibo"]` | -- | `world_generator.gd:14-17` | 8 historically inspired Caribbean port names |
 | `MIN_PORT_DISTANCE` | `30.0` | tiles | `world_generator.gd:18` | Minimum tile distance between any two ports; prevents clustering |
-| `PORT_DOCK_RADIUS` | `80.0` | pixels | `world_generator.gd:19` | Radius of the CircleShape2D dock zone; also set in `port.tscn:5` |
+| (dock zone radius) | `80.0` | pixels | `port.tscn` (CircleShape2D) | Radius of the dock zone. Defined only in the port scene; `world_generator.gd` has a comment noting this (line 19) but no longer declares a constant. |
 | `max_ports` | `8` | count | `world_generator.gd:166` | `mini(PORT_NAMES.size(), 8)` -- capped at name list size |
 | Port collision_layer | `4` (bit 3) | -- | `port.tscn:9` | Port Area2D occupies physics layer 4 |
 | Port collision_mask | `1` (bit 1) | -- | `port.tscn:10` | Port detects objects on layer 1 (the ship) |
@@ -210,7 +210,7 @@ The `_ship_inside` boolean is the state variable. Transitions only fire when the
 | `PORT_NAMES` has fewer than 8 entries | `max_ports = mini(PORT_NAMES.size(), 8)` caps the count | `world_generator.gd:166` |
 | Ship enters dock zone at high speed and immediately exits | Both `player_docked` and `player_departed` fire in quick succession; UI systems should handle rapid transitions | `port.gd:13-21` |
 | Multiple ships (future multiplayer) | Only bodies in group `"ship"` trigger signals; `_ship_inside` is per-port instance, not per-ship | `port.gd:14,19` |
-| Port on map edge | Valid if placement algorithm selects it; dock zone extends beyond map bounds but ship is clamped to MAP_BOUND | `ship.gd:74-75` |
+| Port on map edge | Valid if placement algorithm selects it; dock zone extends beyond map bounds but ship is clamped to `map_bound` (set by WorldGenerator in `_configure_camera()` via `ship.map_bound = float(bound)`) | `world_generator.gd:258`, `ship.gd` |
 | Same body entering twice without exiting | `_ship_inside` flag prevents duplicate `player_docked` emit | `port.gd:14` |
 
 ## 9. Data Format
@@ -257,7 +257,7 @@ Port names are assigned sequentially from this array based on placement order. T
 | Parameter | Where | Effect of Increase | Effect of Decrease |
 |---|---|---|---|
 | `MIN_PORT_DISTANCE` (30.0) | `world_generator.gd:18` | Ports spread further apart; may result in fewer ports if map is small | Ports allowed to cluster; more ports likely placed |
-| `PORT_DOCK_RADIUS` (80.0) | `world_generator.gd:19` and `port.tscn:5` | Larger docking zone; player docks from further away. **Must change both locations.** | Tighter docking; player must be closer to shore |
+| Dock zone radius (80.0) | `port.tscn` (CircleShape2D only) | Larger docking zone; player docks from further away. Only one location to change. | Tighter docking; player must be closer to shore |
 | `max_ports` (8) | `world_generator.gd:166` | More ports (if names available); increases trading options | Fewer ports; more scarcity-driven gameplay |
 | `PORT_NAMES` array | `world_generator.gd:14-17` | Add names to allow more ports (also increase `max_ports` or remove `mini()` cap) | Fewer possible ports |
 | Port `collision_layer` (4) | `port.tscn:9` | Different physics layer for area detection | Must match whatever consumers expect |

@@ -44,9 +44,9 @@ Design goals:
 | 1 | Low | 0.2 | 0.4 | 1.4 | (1.0, 0.6, 0.2) orange | 40% markup |
 | 2 | Normal | 0.4 | 0.6 | 1.0 | (1.0, 1.0, 1.0) white | Base price |
 | 3 | Abundant | 0.6 | 0.8 | 0.7 | (0.5, 0.8, 1.0) light blue | 30% discount |
-| 4 | Surplus | 0.8 | 1.0 | 0.4 | (0.2, 0.4, 1.0) blue | 60% discount |
+| 4 | Surplus | 0.8 | 1.01 | 0.4 | (0.2, 0.4, 1.0) blue | 60% discount |
 
-**Tier boundaries are inclusive on both ends** (`ratio >= min_ratio and ratio <= max_ratio`). The linear scan returns the first match, so a ratio of exactly 0.2 matches Scarce (index 0), not Low (index 1).
+**Tier boundaries are inclusive on the lower end, exclusive on the upper end** (`ratio >= min_ratio and ratio < max_ratio`). The linear scan returns the first match. A ratio of exactly 0.2 matches Low (index 1), not Scarce, because Scarce's `max_ratio` is 0.2 and the comparison is strict less-than. The Surplus tier uses `max_ratio = 1.01` (slightly above 1.0) so that a full stock of 100 (ratio = 1.0) correctly matches Surplus instead of falling through to the Normal fallback.
 
 ## 5. Formulas and Algorithms
 
@@ -115,16 +115,16 @@ get_stock_ratio(good_id) = float(stock) / float(MAX_STOCK)
 
 - Stock = 50 --> ratio = 0.50 --> Normal tier
 - Stock = 0 --> ratio = 0.00 --> Scarce tier
-- Stock = 100 --> ratio = 1.00 --> Surplus tier
-- Stock = 20 --> ratio = 0.20 --> Scarce tier (0.20 >= 0.0 and 0.20 <= 0.2 matches first)
+- Stock = 100 --> ratio = 1.00 --> Surplus tier (1.00 >= 0.8 and 1.00 < 1.01)
+- Stock = 20 --> ratio = 0.20 --> Low tier (0.20 >= 0.2 and 0.20 < 0.4; Scarce does not match because 0.20 is not < 0.2)
 
 ### 5.5 Tier Lookup
 
-Linear scan of `STOCK_TIERS`. The first tier where `ratio >= min_ratio and ratio <= max_ratio` is returned.
+Linear scan of `STOCK_TIERS`. The first tier where `ratio >= min_ratio and ratio < max_ratio` is returned.
 
-**Boundary case:** ratio = 0.20 matches both Scarce (max_ratio=0.2) and Low (min_ratio=0.2). Because the scan starts at index 0, **Scarce wins**. This is the intended behavior -- boundary values fall into the more expensive tier.
+**Boundary case:** ratio = 0.20 does not match Scarce (0.20 is not < 0.2) but does match Low (0.20 >= 0.2 and 0.20 < 0.4). Boundary values fall into the next higher tier. Similarly, ratio = 1.0 matches Surplus because `max_ratio` is 1.01 (not 1.0), ensuring full stock is correctly classified.
 
-Fallback: if no tier matches (should not happen with well-formed tiers covering 0.0--1.0), returns `STOCK_TIERS[2]` (Normal).
+Fallback: if no tier matches (should not happen with well-formed tiers covering 0.0--1.01), returns `STOCK_TIERS[2]` (Normal).
 
 ## 6. Signal Contract
 
@@ -263,7 +263,7 @@ PortEconomy has no autoload dependencies, no scene tree access, and no signal co
 | Limitation | Impact | Future Direction |
 |---|---|---|
 | No persistence/save support | Port economies reset on game reload | Add `to_dict()` / `from_dict()` serialization |
-| Tier boundaries overlap at edges | Stock=20 always falls into Scarce, not Low | Use exclusive upper bounds (`min_ratio <= ratio < max_ratio`) except for the last tier |
+| ~~Tier boundaries overlap at edges~~ | ~~Resolved.~~ Tier lookup now uses exclusive upper bound (`ratio < max_ratio`), and Surplus `max_ratio` is 1.01 to capture ratio=1.0 | -- |
 | No port-specific good preferences | All goods equally likely at any port | Add per-port weight biases (e.g., Caribbean ports favor rum/sugar) |
 | No seasonal variation | Stock and prices are static except for player/NPC actions | Add seasonal modifiers that shift stock targets per good |
 | `sell_stock()` rejects goods the port does not carry | Player cannot sell goods to a port that does not already stock them | Add a mechanic to introduce new goods to a port via player sales |

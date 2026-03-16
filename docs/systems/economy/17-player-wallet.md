@@ -22,7 +22,7 @@ Design goals:
 
 | Name | Type | Range | Default | Location |
 |---|---|---|---|---|
-| `player_gold` | `int` | 0..unbounded | `STARTING_GOLD` (500) | `EconomyManager` |
+| `player_gold` | `int` | 0..unbounded | `STARTING_GOLD` (500) | `EconomyManager` (has setter that emits `gold_changed`) |
 | `gold` (property) | `int` | Delegates to `player_gold` | -- | `ShipManager` |
 
 There is only ONE actual gold value. `ShipManager.gold` is a computed property that reads/writes the same underlying `EconomyManager.player_gold`.
@@ -45,6 +45,22 @@ There is only ONE actual gold value. `ShipManager.gold` is a computed property t
 The 500g starting gold forces players to begin with cheap-to-mid goods and work up to luxuries.
 
 ## 5. Formulas and Algorithms
+
+### 5.0 Setter and Signal Emission
+
+`player_gold` uses a GDScript setter that emits `GameEvents.gold_changed` on any mutation:
+
+```gdscript
+var player_gold: int = STARTING_GOLD:
+    set(value):
+        if value != player_gold:
+            player_gold = value
+            GameEvents.gold_changed.emit(player_gold)
+```
+
+The setter fires for every gold change -- trades, quest rewards, repairs, provision restocks. The guard `if value != player_gold` prevents spurious emissions when writing the same value. The signal carries the new balance, not the delta, so subscribers always see the current authoritative amount.
+
+This means all paths that modify `player_gold` (including `ShipManager.gold` setter delegation and direct `econ.player_gold += reward` from QuestManager) automatically emit the signal without any additional code at the call site.
 
 ### 5.1 Gold Deduction (Buy)
 
@@ -130,7 +146,7 @@ var gold: int:
 
 - The getter returns 0 if EconomyManager is not found (safety fallback).
 - The setter silently does nothing if EconomyManager is not found.
-- No signal is emitted on set. UI updates rely on `cargo_changed` or manual refresh.
+- Writing through this setter triggers EconomyManager's `player_gold` setter, which emits `GameEvents.gold_changed`.
 
 ### 5.7 QuestManager Gold Read
 
@@ -144,15 +160,15 @@ Used to check if the player can afford quest-related costs (if any). Read-only a
 
 ## 6. Signal Contract
 
-Gold changes do NOT have a dedicated signal. UI updates piggyback on related signals:
+Gold changes emit a dedicated `gold_changed` signal via the `player_gold` setter:
 
 | Direction | Signal | When Gold Changes | Context |
 |---|---|---|---|
+| Emits | `GameEvents.gold_changed(new_amount)` | On every mutation | Setter emits automatically. Subscribers: Journal, Cargo. |
 | Emits | `GameEvents.trade_completed` | After buy/sell | MarketScreen updates gold display in `_update_all_rows()` |
 | Emits | `GameEvents.cargo_changed` | After buy/sell/remove_cargo | CargoPanel updates gold display |
-| None | -- | After quest reward | No signal emitted specifically for gold change. UI updates on next frame or next event. |
-| None | -- | After ship repair | No signal. Ship repair UI updates locally. |
-| None | -- | After provisions restock | No signal. Provisions UI updates locally. |
+
+All gold mutations -- trades, quest rewards, repairs, provision restocks -- now emit `gold_changed` automatically through the setter. UI no longer needs to piggyback on unrelated signals to detect gold changes.
 
 ## 7. State Machines and Transitions
 
@@ -252,7 +268,7 @@ If gold inflation becomes a problem (player accumulates too much), consider:
 
 | Limitation | Impact | Future Direction |
 |---|---|---|
-| No `gold_changed` signal | UI may show stale gold after quest rewards or repairs until next trade | Add `GameEvents.gold_changed(old_amount, new_amount)` signal |
+| ~~No `gold_changed` signal~~ | ~~Resolved.~~ `player_gold` setter now emits `GameEvents.gold_changed(new_amount)` on every mutation | -- |
 | No lower bound check | Direct assignment could set gold negative | Add setter validation: `player_gold = maxi(0, value)` |
 | No transaction logging | Cannot show player where gold was spent/earned | Add transaction log for Logbook integration |
 | No multiple currencies | Cannot model doubloons, pieces of eight, etc. | Add currency system if historical flavor demands it |

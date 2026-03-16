@@ -215,7 +215,7 @@ _update_gold_display():
     text = "Gold: ---"
 ```
 
-Updated on: `quest_accepted`, `quest_completed` signals.
+Updated on: `quest_accepted`, `quest_completed`, and `gold_changed` signals.
 
 ## 6. Signal Contract
 
@@ -227,8 +227,9 @@ Updated on: `quest_accepted`, `quest_completed` signals.
 | `quest_accepted(quest_id)` | `_on_quest_accepted` | Updates gold display. Refreshes journal if visible. |
 | `quest_completed(quest_id)` | `_on_quest_completed` | Shows notification: `"Quest Complete: <title> (+<gold> gold)"`. Updates gold display. Refreshes journal if visible. |
 | `quest_objective_completed(quest_id, objective_id)` | `_on_quest_objective_completed` | Shows notification: `"Objective Complete: <description>"`. |
-| `reputation_changed(faction_id, old_tier, new_tier)` | `_on_reputation_changed` | Shows notification: `"<DisplayName> standing: <TierName>"`. |
+| `reputation_changed(faction_id, old_tier, new_tier)` | `_on_reputation_changed` | Shows notification: `"<DisplayName> standing: <TierName>"`. Refreshes journal if visible. |
 | `player_departed(port_id)` | `_on_player_departed` | Hides offer panel, clears current offer and pending queue. |
+| `gold_changed(new_amount)` | `_on_gold_changed` | Updates the persistent gold display via `_update_gold_display()`. |
 
 ### Signals Emitted
 
@@ -380,7 +381,7 @@ None. QuestJournal is a pure consumer.
 | `QuestManager` (autoload) | Read | `get_definition()`, `get_state()`, `get_progress()`, `get_active_quests()`, `get_completed_quests()`, `accept_quest()`, `get_objective_progress_text()`. |
 | `FactionManager` (autoload) | Read | `get_faction()`, `get_all_faction_ids()`, `get_reputation()`, `get_tier()`, `get_tier_name_for()`. |
 | `EconomyManager` (autoload) | Read | `player_gold` for gold display. |
-| `GameEvents` (autoload) | Subscribe | All 6 signals listed in Signal Contract. |
+| `GameEvents` (autoload) | Subscribe | All 7 signals listed in Signal Contract. |
 | `QuestDefinition` (Resource) | Read | Typed access to quest data fields. |
 | `Faction` (Resource) | Read | `display_name`, `get_tier_name()` for display. |
 

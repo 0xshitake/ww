@@ -28,7 +28,7 @@ Design goals:
 | `_title_label` | `Label` | -- | "Market" | MarketScreen |
 | `_gold_label` | `Label` | -- | "Gold: 500" | MarketScreen |
 | `_cargo_label` | `Label` | -- | "Cargo: 0/120 tons" | MarketScreen |
-| `_cargo_bar` | `ProgressBar` | 0..CARGO_CAPACITY | 0 | MarketScreen |
+| `_cargo_bar` | `ProgressBar` | 0..get_cargo_capacity() | 0 | MarketScreen |
 | `_goods_container` | `VBoxContainer` | -- | Empty | MarketScreen |
 | `_close_button` | `Button` | -- | "X" | MarketScreen |
 | `_good_rows` | `Dictionary` | `{ good_id: { controls } }` | `{}` | MarketScreen |
@@ -184,12 +184,13 @@ Same pattern as buy, but calls `sell_good()`.
 func _update_status_bar() -> void:
     _gold_label.text = "Gold: %d" % EconomyManager.player_gold
     var used: int = EconomyManager.cargo_weight_used
-    var cap: int = EconomyManager.CARGO_CAPACITY
+    var cap: int = EconomyManager.get_cargo_capacity()
     _cargo_label.text = "Cargo: %d/%d tons" % [used, cap]
+    _cargo_bar.max_value = cap
     _cargo_bar.value = used
 ```
 
-Note: The status bar references `EconomyManager.CARGO_CAPACITY` (the constant 120), not `EconomyManager.get_cargo_capacity()` (which queries ShipManager). This means the cargo bar max and label denominator show 120 regardless of actual ship type. This is a known display bug.
+The status bar calls `EconomyManager.get_cargo_capacity()` (which queries ShipManager for the current ship's cargo capacity) rather than using a hardcoded constant. Both the label denominator and the progress bar's `max_value` are updated dynamically on every refresh, so switching ship types is reflected immediately.
 
 ### 5.7 Goods Sorting
 
@@ -299,7 +300,7 @@ CargoPanel hides when the market is open to avoid UI clutter. It still processes
 | price_updated for a different port | Filtered by `port_id == _port_id` check. Ignored. |
 | cargo_changed when market is closed | Filtered by `_is_open` check. Ignored. |
 | `_update_all_rows()` called 3x per buy | Each call reads current state. Result is identical all 3 times. Mild performance waste but functionally correct. |
-| Cargo bar max uses CARGO_CAPACITY (120) not actual ship capacity | Display shows incorrect max for Sloop (80) or Frigate (200). Bar may appear underfilled or overfilled. |
+| Cargo bar max updated dynamically each refresh | `_update_status_bar()` sets `_cargo_bar.max_value = cap` every time, so switching ships mid-session is handled. Initial `max_value` in `_create_ui()` also calls `get_cargo_capacity()`. |
 
 ## 9. Data Format
 
@@ -426,7 +427,6 @@ Currently hardcoded to 5 units on Shift-click. To change:
 
 | Limitation | Impact | Future Direction |
 |---|---|---|
-| Cargo bar max uses `CARGO_CAPACITY` constant (120) | Incorrect for non-default ships (Sloop=80, Frigate=200) | Use `EconomyManager.get_cargo_capacity()` for bar max and label |
 | No quantity input field | Player must click repeatedly or Shift-click in batches of 5 | Add numeric input or slider for precise quantities |
 | `_update_all_rows()` called 3x per trade | Redundant work | Deduplicate by deferring to next frame |
 | No tooltip on goods | Description text in TradeGood goes unused | Add hover tooltip showing `trade_good.description` and weight |

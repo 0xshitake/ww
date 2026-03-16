@@ -8,8 +8,8 @@ The map boundary system ensures the player, camera, and all world content stay w
 
 | File | Role |
 |---|---|
-| `systems/world_generator.gd` | Defines `map_size` and `tile_size`; computes `half_map`; sets camera limits in `_configure_camera()` |
-| `scenes/ship/ship.gd` | Defines `MAP_BOUND` constant; clamps ship position every physics frame |
+| `systems/world_generator.gd` | Defines `map_size` and `tile_size`; computes `half_map`; sets camera limits in `_configure_camera()`; sets `ship.map_bound` dynamically |
+| `scenes/ship/ship.gd` | Defines `map_bound` variable (set by WorldGenerator); clamps ship position every physics frame |
 | `scenes/ship/ship.tscn` | Contains the Camera2D node whose limits are configured |
 
 ## 3. State Variables
@@ -18,7 +18,7 @@ The map boundary system ensures the player, camera, and all world content stay w
 |---|---|---|---|---|---|
 | `map_size` | `int` | Positive int | `256` | `world_generator.gd:6` | Width and height of map in tiles |
 | `tile_size` | `int` | Positive int | `64` | `world_generator.gd:7` | Pixels per tile side |
-| `MAP_BOUND` | `float` | -- | `8192.0` | `ship.gd:28` | Constant; max absolute pixel coordinate for ship position |
+| `map_bound` | `float` | -- | `8192.0` | `ship.gd:28` | Variable; max absolute pixel coordinate for ship position. Dynamically set by WorldGenerator in `_configure_camera()`. |
 
 Derived values (not stored as variables but computed inline):
 
@@ -31,7 +31,7 @@ Derived values (not stored as variables but computed inline):
 
 | Name | Value | Unit | Source | Rationale |
 |---|---|---|---|---|
-| `MAP_BOUND` | `8192.0` | pixels | `ship.gd:28` | Hardcoded to match default `map_size/2 * tile_size = 128 * 64 = 8192` |
+| `map_bound` (default) | `8192.0` | pixels | `ship.gd:28` | Default value; overwritten at runtime by WorldGenerator to match `(map_size / 2) * tile_size` |
 | `map_size` | `256` | tiles | `world_generator.gd:6` | Default export value |
 | `tile_size` | `64` | pixels | `world_generator.gd:7` | Default export value |
 | Camera `limit_left` | `-bound` = `-8192` | pixels | `world_generator.gd:253` | Computed dynamically |
@@ -91,11 +91,17 @@ bottom edge: 127 * 64 + 64    =  8192
 Every physics frame, after `move_and_slide()`:
 
 ```gdscript
-global_position.x = clampf(global_position.x, -MAP_BOUND, MAP_BOUND)
-global_position.y = clampf(global_position.y, -MAP_BOUND, MAP_BOUND)
+global_position.x = clampf(global_position.x, -map_bound, map_bound)
+global_position.y = clampf(global_position.y, -map_bound, map_bound)
 ```
 
-This creates a hard boundary at `(-8192, -8192)` to `(8192, 8192)`.
+The value of `map_bound` is set dynamically by WorldGenerator in `_configure_camera()`:
+
+```gdscript
+ship.map_bound = float(bound)   # bound = (map_size / 2) * tile_size
+```
+
+With default settings, this creates a hard boundary at `(-8192, -8192)` to `(8192, 8192)`.
 
 ### 5.4 Camera Limit Configuration
 
@@ -107,9 +113,11 @@ cam.limit_left = -bound      # -8192
 cam.limit_right = bound      #  8192
 cam.limit_top = -bound       # -8192
 cam.limit_bottom = bound     #  8192
+# Sync ship boundary with the computed map bound
+ship.map_bound = float(bound)
 ```
 
-Camera limits prevent the viewport from scrolling beyond the map edges. The Camera2D node respects these limits even when the ship (its parent) is near the boundary, so the viewport stops scrolling before showing void.
+Camera limits prevent the viewport from scrolling beyond the map edges. The ship's `map_bound` variable is also set here, ensuring it always matches the computed camera limits. The Camera2D node respects these limits even when the ship (its parent) is near the boundary, so the viewport stops scrolling before showing void.
 
 ### 5.5 Worked Example: Ship at Map Edge
 
@@ -173,8 +181,9 @@ None.
 
 | System | Interaction | Notes |
 |---|---|---|
-| Ship physics | Position clamping reads `MAP_BOUND` | `ship.gd:74-75` |
-| Camera2D | Limit properties set by `_configure_camera()` | `world_generator.gd:248-256` |
+| Ship physics | Position clamping reads `map_bound` | `ship.gd:74-75` |
+| Camera2D | Limit properties set by `_configure_camera()` | `world_generator.gd:248-258` |
+| WorldGenerator | Sets `ship.map_bound` in `_configure_camera()` | `world_generator.gd:258` |
 | Terrain generation | Uses `half_map` for coordinate centering | `world_generator.gd:127` |
 
 ## 7. State Machines and Transitions
@@ -188,10 +197,10 @@ Not applicable. Boundaries are static constraints, not state-driven.
 | Ship reaches map corner `(8192, 8192)` | Position clamped on both axes simultaneously; ship stops completely at corner | `ship.gd:74-75` |
 | Ship velocity points off-map | `move_and_slide()` executes normally, then clamp overrides position. No velocity zeroing -- ship retains its speed but position is stuck | `ship.gd:71,74-75` |
 | Camera at corner with high zoom-out | Camera limits constrain all four edges; if viewport is larger than map, camera centers on map | Godot Camera2D behavior |
-| `map_size` changed but `MAP_BOUND` not updated | Ship and camera boundaries desynchronize. Camera limits are dynamic (computed from `map_size`), but `MAP_BOUND` is a hardcoded constant | `ship.gd:28` vs `world_generator.gd:252` |
-| `tile_size` changed from 64 | Camera limits update automatically (`bound = half_map * tile_size`), but `MAP_BOUND` remains `8192.0` -- mismatch | `ship.gd:28` |
+| `map_size` or `tile_size` changed | Both camera limits and `ship.map_bound` are computed dynamically from `(map_size / 2) * tile_size` in `_configure_camera()`, so they stay in sync automatically | `world_generator.gd:252-258` |
+| WorldGenerator absent (ship not parented under World) | `map_bound` retains its default value of `8192.0`. Ship clamps to the default boundary, which may not match the actual map extent | `ship.gd:28` |
 | Negative map_size | Integer division `map_size / 2` produces negative `half_map`; all coordinates invert. Not a supported configuration | -- |
-| Ship exactly at MAP_BOUND | `clampf(8192.0, -8192.0, 8192.0)` returns `8192.0`; ship sits on boundary | `ship.gd:74` |
+| Ship exactly at map_bound | `clampf(8192.0, -8192.0, 8192.0)` returns `8192.0`; ship sits on boundary | `ship.gd:74` |
 
 ## 9. Data Format
 
@@ -223,13 +232,11 @@ Camera Limits:
 
 | Parameter | Where | Effect of Increase | Effect of Decrease |
 |---|---|---|---|
-| `map_size` | `world_generator.gd:6` | Larger map; camera limits scale automatically; **must also update `MAP_BOUND` in `ship.gd`** | Smaller map; same caveat about `MAP_BOUND` |
-| `tile_size` | `world_generator.gd:7` | Each tile covers more pixels; map pixel extent grows; **must also update `MAP_BOUND` in `ship.gd`** | Finer tiles; smaller pixel extent |
-| `MAP_BOUND` | `ship.gd:28` | Ship can sail to larger pixel coordinates; **must match `(map_size/2)*tile_size`** | Ship clamped to smaller area than map |
+| `map_size` | `world_generator.gd:6` | Larger map; camera limits and `ship.map_bound` scale automatically | Smaller map; both boundaries shrink automatically |
+| `tile_size` | `world_generator.gd:7` | Each tile covers more pixels; map pixel extent grows; boundaries scale automatically | Finer tiles; smaller pixel extent |
+| `map_bound` (default) | `ship.gd:28` | Only matters if WorldGenerator does not run (e.g., test scenes). Overwritten at runtime by WorldGenerator. | Same caveat |
 
-**Critical coupling:** `MAP_BOUND` in `ship.gd` is a hardcoded constant that must equal `(map_size / 2) * tile_size`. If `map_size` or `tile_size` are changed on the World node exports, `MAP_BOUND` must be manually updated to match, or replaced with a runtime calculation.
-
-Recommended future improvement: replace `MAP_BOUND` with a value injected from the world generator at startup, eliminating the coupling.
+**Dynamic coupling:** `map_bound` in `ship.gd` defaults to `8192.0` but is overwritten by WorldGenerator in `_configure_camera()` via `ship.map_bound = float(bound)`. This ensures the ship boundary always matches the camera limits derived from `(map_size / 2) * tile_size`, regardless of export value changes.
 
 ## 11. Dependencies
 
@@ -242,7 +249,7 @@ Recommended future improvement: replace `MAP_BOUND` with a value injected from t
 
 ## 12. Known Limitations and Future Work
 
-- **Hardcoded MAP_BOUND.** The constant `8192.0` in `ship.gd` must be manually synchronized with `map_size` and `tile_size`. This is fragile and should be replaced with a runtime-computed value (e.g., read from the world generator or passed via a signal at startup).
+- **Default map_bound only used without WorldGenerator.** The `map_bound` variable defaults to `8192.0` but is overwritten at runtime by WorldGenerator. If the ship is used in a test scene without WorldGenerator, the default applies and may not match the actual map extent.
 - **Hard stop at boundary.** The ship hits an invisible wall at the map edge. A more polished approach would use a visual indicator (fog, wind resistance, sea monsters) to signal the boundary before the clamp kicks in.
 - **No wrapping.** The map does not wrap east-west (cylindrical projection). This is intentional for the current island-in-ocean design but limits future expansion to a global map.
 - **Square map only.** `map_size` is used for both width and height. Rectangular maps would require separate `map_width` and `map_height` variables.

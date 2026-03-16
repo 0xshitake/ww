@@ -29,6 +29,7 @@ func connect_all() -> void:
 	ge.region_entered.connect(_on_signal_1.bind("region_entered"))
 
 	# Economy
+	ge.gold_changed.connect(_on_signal_1.bind("gold_changed"))
 	ge.trade_completed.connect(_on_trade_completed)
 	ge.cargo_changed.connect(_on_signal_1.bind("cargo_changed"))
 	ge.price_updated.connect(_on_signal_3.bind("price_updated"))
