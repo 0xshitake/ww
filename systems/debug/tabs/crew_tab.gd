@@ -95,10 +95,10 @@ func _rebuild_officers(sm: Node) -> void:
 func _on_morale_changed(value: float) -> void:
 	var sm := _get_ship_manager()
 	if sm and sm.crew:
-		var delta := value - sm.crew.morale
-		var tier_changed := sm.crew.adjust_morale(delta)
+		var delta: float = value - sm.crew.morale
+		var tier_changed: bool = sm.crew.adjust_morale(delta)
 		if tier_changed:
-			var ge := Engine.get_main_loop().root.get_node_or_null("GameEvents") if Engine.get_main_loop() else null
+			var ge: Node = Engine.get_main_loop().root.get_node_or_null("GameEvents") if Engine.get_main_loop() else null
 			if ge:
 				ge.crew_morale_changed.emit(sm.crew.current_tier)
 
@@ -113,7 +113,7 @@ func _on_lose_crew() -> void:
 	var sm := _get_ship_manager()
 	if sm and sm.crew and sm.crew.has_method("lose_crew"):
 		sm.crew.lose_crew(1)
-		var ge := Engine.get_main_loop().root.get_node_or_null("GameEvents") if Engine.get_main_loop() else null
+		var ge: Node = Engine.get_main_loop().root.get_node_or_null("GameEvents") if Engine.get_main_loop() else null
 		if ge:
 			ge.crew_count_changed.emit(sm.crew.current_crew, sm.crew.max_crew)
 

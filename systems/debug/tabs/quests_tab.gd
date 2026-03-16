@@ -47,7 +47,7 @@ func _rebuild_active_list(qm: Node, active_ids: Array) -> void:
 
 	for quest_id in active_ids:
 		var defn = qm.get_definition(quest_id) if qm.has_method("get_definition") else null
-		var title := quest_id
+		var title: String = quest_id
 		if defn and "title" in defn:
 			title = defn.title
 
@@ -61,7 +61,7 @@ func _rebuild_active_list(qm: Node, active_ids: Array) -> void:
 		# Objectives
 		if defn and "objectives" in defn:
 			for objective in defn.objectives:
-				var obj_text := qm.get_objective_progress_text(quest_id, objective) if qm.has_method("get_objective_progress_text") else str(objective)
+				var obj_text: String = qm.get_objective_progress_text(quest_id, objective) if qm.has_method("get_objective_progress_text") else str(objective)
 				var obj_lbl := Label.new()
 				obj_lbl.text = "  " + obj_text
 				obj_lbl.add_theme_font_size_override("font_size", 11)
@@ -75,7 +75,7 @@ func _rebuild_completed_list(qm: Node, completed_ids: Array) -> void:
 
 	for quest_id in completed_ids:
 		var defn = qm.get_definition(quest_id) if qm.has_method("get_definition") else null
-		var title := quest_id
+		var title: String = quest_id
 		if defn and "title" in defn:
 			title = defn.title
 

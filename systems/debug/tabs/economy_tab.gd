@@ -36,8 +36,8 @@ func update_tab() -> void:
 	_labels["Gold"].text = str(econ.player_gold)
 
 	var weight: int = econ.cargo_weight_used if "cargo_weight_used" in econ else 0
-	var capacity := econ.get_cargo_capacity() if econ.has_method("get_cargo_capacity") else 120
-	var remaining := econ.get_remaining_capacity() if econ.has_method("get_remaining_capacity") else 0
+	var capacity: int = econ.get_cargo_capacity() if econ.has_method("get_cargo_capacity") else 120
+	var remaining: int = econ.get_remaining_capacity() if econ.has_method("get_remaining_capacity") else 0
 	var prov_weight: int = econ.provisions_weight if "provisions_weight" in econ else 0
 
 	_labels["Total Weight"].text = "%d t" % weight
@@ -79,7 +79,7 @@ func _on_add_test_cargo() -> void:
 		econ.cargo[good_id] = econ.cargo.get(good_id, 0) + 10
 	econ._recalculate_cargo_weight()
 
-	var ge := Engine.get_main_loop().root.get_node_or_null("GameEvents") if Engine.get_main_loop() else null
+	var ge: Node = Engine.get_main_loop().root.get_node_or_null("GameEvents") if Engine.get_main_loop() else null
 	if ge:
 		ge.cargo_changed.emit(econ.cargo.duplicate())
 

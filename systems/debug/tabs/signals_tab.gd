@@ -97,7 +97,7 @@ func _on_toggle_pause() -> void:
 
 
 func _get_logger() -> DebugSignalLogger:
-	var dashboard := Engine.get_main_loop().root.get_node_or_null("DebugDashboard") if Engine.get_main_loop() else null
+	var dashboard: Node = Engine.get_main_loop().root.get_node_or_null("DebugDashboard") if Engine.get_main_loop() else null
 	if dashboard and "signal_logger" in dashboard:
 		return dashboard.signal_logger
 	return null

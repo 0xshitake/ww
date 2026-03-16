@@ -85,7 +85,7 @@ func _on_signal_3(arg1: Variant, arg2: Variant, arg3: Variant, sig_name: String)
 
 
 func _on_trade_completed(port_id: String, good_id: String, quantity: int, is_buy: bool) -> void:
-	var action := "buy" if is_buy else "sell"
+	var action: String = "buy" if is_buy else "sell"
 	_record("trade_completed", "%s, %s, %d, %s" % [port_id, good_id, quantity, action])
 
 

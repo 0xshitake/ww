@@ -37,7 +37,7 @@ func _build_faction_rows() -> void:
 
 	for faction_id in faction_ids:
 		var faction = fm.get_faction(faction_id) if fm.has_method("get_faction") else null
-		var display_name := faction_id.capitalize()
+		var display_name: String = faction_id.capitalize()
 		if faction and "display_name" in faction:
 			display_name = faction.display_name
 

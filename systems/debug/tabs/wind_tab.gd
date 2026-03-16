@@ -32,17 +32,17 @@ func update_tab() -> void:
 	# Direction in degrees + compass name
 	var dir_deg := rad_to_deg(wm.wind_direction)
 	dir_deg = fmod(dir_deg + 360.0, 360.0)
-	var compass := wm.get_compass_name(wm.wind_direction) if wm.has_method("get_compass_name") else "?"
+	var compass: String = wm.get_compass_name(wm.wind_direction) if wm.has_method("get_compass_name") else "?"
 	_labels["Direction"].text = "%.1f deg (%s)" % [dir_deg, compass]
 
 	# Strength in knots + Beaufort
 	_labels["Strength"].text = "%.1f kn" % wm.wind_strength
-	var beaufort := wm.get_beaufort_name(wm.wind_strength) if wm.has_method("get_beaufort_name") else "?"
+	var beaufort: String = wm.get_beaufort_name(wm.wind_strength) if wm.has_method("get_beaufort_name") else "?"
 	_labels["Beaufort"].text = beaufort
 
 	# Current zone — use public API with ship's tile Y coordinate
 	var zone_name := "Unknown"
-	var ship := get_tree().get_first_node_in_group("ship") if get_tree() else null
+	var ship: Node = get_tree().get_first_node_in_group("ship") if get_tree() else null
 	if ship and wm.has_method("get_zone_name_at"):
 		var terrain: TileMapLayer = get_tree().current_scene.get_node_or_null("Terrain") if get_tree().current_scene else null
 		if terrain:
@@ -51,7 +51,7 @@ func update_tab() -> void:
 	_labels["Zone"].text = zone_name
 
 	# Active weather
-	var weather := wm.get_active_weather() if wm.has_method("get_active_weather") else ""
+	var weather: String = wm.get_active_weather() if wm.has_method("get_active_weather") else ""
 	_labels["Weather"].text = weather if not weather.is_empty() else "Clear"
 
 

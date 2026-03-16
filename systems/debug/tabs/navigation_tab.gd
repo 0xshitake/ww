@@ -37,7 +37,7 @@ func update_tab() -> void:
 	_labels["Max Speed"].text = "%.1f" % max_spd
 
 	# Heading in degrees
-	var heading_deg := rad_to_deg(ship.rotation) if ship else 0.0
+	var heading_deg: float = rad_to_deg(ship.rotation) if ship else 0.0
 	heading_deg = fmod(heading_deg + 360.0, 360.0)
 	_labels["Heading"].text = "%.1f deg" % heading_deg
 
@@ -86,9 +86,9 @@ func _get_terrain() -> TileMapLayer:
 
 func _get_point_of_sail_from_ship(ship_node: Node) -> String:
 	var wind_dir: float = ship_node.wind_direction if "wind_direction" in ship_node else 0.0
-	var heading := ship_node.rotation - PI / 2.0
-	var relative_angle := absf(angle_difference(heading, wind_dir))
-	var degrees := rad_to_deg(relative_angle)
+	var heading: float = ship_node.rotation - PI / 2.0
+	var relative_angle: float = absf(angle_difference(heading, wind_dir))
+	var degrees: float = rad_to_deg(relative_angle)
 
 	if degrees < 15.0:
 		return "In Irons"

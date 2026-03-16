@@ -53,10 +53,10 @@ func update_tab() -> void:
 	var sections: Dictionary = sm.hull_sections if "hull_sections" in sm else {}
 	var sec_max: float = sm.section_max if "section_max" in sm else 1.0
 	for section_name in ["Bow", "Port", "Starboard", "Stern"]:
-		var key := section_name.to_lower()
+		var key: String = section_name.to_lower()
 		if sections.has(key) and _labels.has(section_name):
 			var hp: float = sections[key]
-			var pct := (hp / sec_max * 100.0) if sec_max > 0.0 else 0.0
+			var pct: float = (hp / sec_max * 100.0) if sec_max > 0.0 else 0.0
 			_labels[section_name].text = "%.1f / %.1f (%.0f%%)" % [hp, sec_max, pct]
 
 	# Sail condition
